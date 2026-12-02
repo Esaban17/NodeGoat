@@ -18,7 +18,7 @@ sca ──────┘          └─► dast ─┴─► publicacion (if: 
 | 3 | `sca` | — | Syft (SBOM CycloneDX) → Grype (con VEX) → Grant (licencias) | `reportes-sca`: `sbom.cdx.json`, `grype.json`, `grant.json` |
 | 4 | `build` | `secretos`, `sast`, `sca` | `docker build -f infra/Dockerfile` una sola vez y `docker save` | `imagen`: `imagen.tar` (1 día) |
 | 5 | `iac` | `build` | Trivy sobre la imagen (reporte completo y gate de SO) y Checkov sobre `infra/` | `reportes-iac`: `trivy-image.json`, `results_json.json` |
-| 6 | `dast` | `build` | Compose con la imagen del build, humo de login, ZAP baseline (gate) y ZAP AF autenticado | `reportes-dast`: `zap-baseline.{html,json,xml}`, `zap-auth.{html,json}`, `zap-auth-sitestree.yaml`, `compose.log` |
+| 6 | `dast` | `build` | Descarga de la imagen de ZAP con reintento, compose con la imagen del build, humo de login, ZAP baseline (gate) y ZAP AF autenticado como `user1` (gate) | `reportes-dast`: `zap-baseline.{html,json,xml}`, `zap-auth.{html,json}`, `zap-auth-sitestree.yaml`, `compose.log` |
 | 7 | `publicacion` | todos | Descarga `reportes-*`; publica en Dependency-Track y DefectDojo solo si existen los secretos | resumen del job |
 
 Reglas comunes: `permissions: contents: read` global (ningún job lo amplía), `actions/checkout` con
@@ -55,25 +55,68 @@ v7.0.2 y `actions/download-artifact` v8.0.2, fijadas por SHA de commit con el ta
   con 1 si una anotación `ruleid:`/`ok:` no se cumple (verificado rompiendo un fixture).
 - **Gitleaks**: se añade `--verbose` para que el log del gate muestre archivo, línea y regla (con
   `--redact`, el secreto no aparece). En modo `dir` los fingerprints llevan el prefijo `/src/`.
-- **Grant 0.8.0** solo admite **lista permitida** (`allow`; todo lo demás se rechaza). La política
-  "deny GPL/AGPL/SSPL" se implementa permitiendo solo licencias permisivas (MIT, ISC, Apache-2.0,
-  BSD-2/3-Clause, 0BSD, CC0-1.0, Unlicense): GPL, LGPL, AGPL y SSPL quedan rechazadas (verificado con un
-  SBOM de prueba). `require-license: false` porque la mayoría de componentes del SBOM no declaran
-  licencia en el lockfile. No hizo falta el respaldo con `trivy fs --scanners license`.
+- **Grant 0.8.0** solo admite **lista permitida** (`allow`; todo lo demás se rechaza), así que el gate
+  no es "deny GPL/AGPL/SSPL" sino "solo MIT, ISC, Apache-2.0, BSD-2/3-Clause, 0BSD, CC0-1.0, Unlicense":
+  GPL, LGPL, AGPL y SSPL quedan rechazadas (verificado con un SBOM de prueba) y también cualquier licencia
+  no revisada (MPL, CC-BY…). Decisión y alternativa descartada (`trivy fs --scanners license`) en el ADR
+  [`licencias-lista-permitida-grant`](../docs/decisions/2026-12-02-licencias-lista-permitida-grant.md).
+  `require-license: false` porque el lockfile solo declara licencia en 67 de los 384 paquetes del SBOM
+  (`security/reportes/antes/grant.json`: 317 `unlicensed`).
 - **Checkov**: con varias salidas, `--output-file-path` recibe un archivo por salida
   (`console,reportes/results_json.json`); con un directorio falla con `IsADirectoryError`. Se añaden
   `--quiet --compact` para que el log muestre solo los checks fallidos.
 - **Trivy (gate)**: se añade `--scanners vuln`. Sin él, el escáner de secretos (activo por defecto)
   haría fallar el gate de SO por la llave `artifacts/cert/server.key` copiada en la imagen, que ya
   bloquea `secretos`. El reporte completo sí incluye secretos.
-- **ZAP AF**: el job `export` de ZAP 2.17.1 no acepta `type: url` con `source: sitestree` ("only YAML is
-  supported"). Se exporta el árbol del sitio en YAML (`zap-auth-sitestree.yaml`) y la comprobación es
-  `grep 'url: http://localhost:4000/profile'`. Sin autenticación, el spider no descubre `/profile`
-  (ninguna página pública la enlaza): con la contraseña cambiada en el plan, la comprobación falla
-  (prueba negativa local, ver la descripción del PR).
+- **ZAP AF, verificación de que la sesión es la de `user1`** (dos gates):
+  1. *Gate · ZAP AF autenticado como user1*: el job `spider` del plan lleva dos pruebas `stats` con
+     `onFail: error` sobre estadísticas de autenticación **por sitio** (`site: http://localhost:4000`; sin
+     `site` valen 0 siempre): `stats.auth.success >= 1` (el login con las credenciales de `user1` devolvió
+     una respuesta con `loggedInRegex`) y `stats.auth.state.loggedin >= 1` (el spider recorrió páginas con
+     esa sesión). Si fallan, `zap.sh` sale con 1 y el plan se detiene (`failOnError: true`), sin reportes
+     `zap-auth.*`. Para que ninguna otra sesión pueda pasar por la de `user1`, el contexto excluye
+     `http://localhost:4000/signup.*` y el spider usa `postForm: false`: no puede registrarse ni modificar
+     el perfil de `user1`.
+  2. *Gate · el escaneo autenticado llegó a /profile*: el job `export` de ZAP 2.17.1 no acepta `type: url`
+     con `source: sitestree` ("only YAML is supported"), así que se exporta el árbol en YAML
+     (`zap-auth-sitestree.yaml`) y se busca `url: http://localhost:4000/profile`.
+
+  Pruebas locales (2026-12-02, ZAP 2.17.1 por digest, app del branch en el puerto 4121, ZAP con
+  `--network container:nodegoat-g1fix-web-1`; usuarios contados con
+  `docker exec nodegoat-g1fix-mongo-1 mongo nodegoat --quiet --eval 'db.users.count()'`):
+
+  | Prueba | Comando | Resultado |
+  |---|---|---|
+  | Positiva (plan tal cual) | `docker run … -v "$PWD/.zap:/zap/wrk/.zap:ro" … zap.sh -cmd -autorun /zap/wrk/.zap/plan.yaml` y luego `grep -n 'url: http://localhost:4000/profile' reportes/zap-auth-sitestree.yaml` | `login de user1 correcto [1 >= 1]`, `respuestas con sesión de user1 [8 >= 1]`, "Automation plan succeeded!", **rc=0**; `/profile` encontrado (rc=0). Usuarios: 3 → 3 |
+  | Negativa (copia del plan con `password: Wrong_999`, montada desde otra carpeta) | el mismo `zap.sh`, y el mismo `grep` | `login de user1 correcto [0 < 1]`, `respuestas con sesión de user1 [0 < 1]`, "Automation plan failures", **rc=1**; no se genera `zap-auth-sitestree.yaml` → el `grep` falla (rc=2). Usuarios: 3 → 3 (admin, user1, user2) |
+
+  Antes de este cambio, con la contraseña incorrecta el spider se registraba por `/signup` (usuario
+  nuevo `ZAP` en Mongo), recorría `/profile` con esa sesión y la comprobación pasaba. Con la exclusión
+  y `postForm: false`, y las pruebas `stats` con `onFail: info` (sin detener el plan), la contraseña
+  incorrecta tampoco llegó a `/profile` (0 coincidencias en el árbol exportado).
+
+  En la prueba positiva el spider recorrió 35 URLs, entre ellas las protegidas `/dashboard`, `/profile`,
+  `/contributions`, `/allocations/2` (el `_id` de `user1`), `/memos` y `/learn`, y el reporte tuvo las
+  mismas reglas que `security/reportes/antes/zap-auth.json`. El plan anterior llegaba a más URLs (118 en
+  el runner) porque el spider también se registraba y enviaba formularios. Por eso los conteos de
+  `zap-auth.*` posteriores no son comparables uno a uno con los de `antes/`.
+  En el runner, la evidencia está en el log del paso del AF del job `dast`:
+  `test of type stats passed: login de user1 correcto` y `… passed: respuestas con sesión de user1`.
 - **ZAP AF**: el contexto excluye además `http://localhost:4000/research.*`, porque esa ruta hace
   peticiones salientes con la URL del request (SSRF) y el spider la dispararía contra hosts externos.
 - **DAST**: el baseline y el AF solo corren si la prueba de humo pasó (login roto → el job falla antes de ZAP).
+- **DAST, descarga de la imagen de ZAP**: paso propio con hasta 3 intentos (`docker pull`, 15 s entre
+  intentos). Existe porque en el Run 2 `ghcr.io` respondió "not found"/EOF al servir la imagen y ZAP no
+  llegó a ejecutarse. No es un gate: solo reintenta la descarga de la misma imagen fijada por digest; si
+  los 3 intentos fallan, el job falla.
+- **DAST, complementos de ZAP**: `zap-baseline.py` actualiza los complementos al arrancar, así que las
+  reglas pasivas del runner pueden cambiar entre runs (así aparecieron 10049, 10063, 10099, 10110 y 90004,
+  que en local no existen). Una regla nueva que no está en `rules.tsv` cuenta como WARN y no bloquea; se
+  clasifica en el siguiente PR (ADR [`zap-reglas-que-disparan-en-warn`](../docs/decisions/2026-12-02-zap-reglas-que-disparan-en-warn.md)).
+  El AF (`zap.sh -cmd -autorun`) no actualiza complementos.
+- **Dependabot** actualiza los SHAs de las acciones (`github-actions`), `package-lock.json` (`npm`) y la
+  imagen base de `infra/Dockerfile` (`docker`), pero **no** los digests de las herramientas del bloque
+  `env:` del workflow: esos se actualizan a mano (`docker buildx imagetools inspect <imagen>:<tag>`).
 
 ## Reproducir en local (Docker)
 
