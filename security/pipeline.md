@@ -14,7 +14,7 @@ sca ──────┘          └─► dast ─┴─► publicacion (if: 
 | # | Job | `needs` | Qué hace | Archivos que produce (artefacto) |
 |---|---|---|---|---|
 | 1 | `secretos` | — | Gitleaks `dir` sobre el árbol del PR | `reportes-secretos`: `gitleaks.json` |
-| 2 | `sast` | — | Semgrep (`p/default`, `p/owasp-top-ten`, `.semgrep/`): reporte completo, prueba de reglas propias y gate con `--baseline-commit` | `reportes-sast`: `semgrep.sarif`, `semgrep.json` |
+| 2 | `sast` | — | Semgrep (`p/default`, `p/owasp-top-ten`, `.semgrep/`): reporte completo, prueba de reglas propias y gate con `--baseline-commit`; después, pruebas de propiedades (fast-check) de los validadores de entrada | `reportes-sast`: `semgrep.sarif`, `semgrep.json` |
 | 3 | `sca` | — | Syft (SBOM CycloneDX) → Grype (con VEX) → Grant (licencias) | `reportes-sca`: `sbom.cdx.json`, `grype.json`, `grant.json` |
 | 4 | `build` | `secretos`, `sast`, `sca` | `docker build -f infra/Dockerfile` una sola vez y `docker save` | `imagen`: `imagen.tar` (1 día) |
 | 5 | `iac` | `build` | Trivy sobre la imagen (reporte completo y gate de SO) y Checkov sobre `infra/` | `reportes-iac`: `trivy-image.json`, `results_json.json` |
@@ -37,6 +37,7 @@ y los SHA de las acciones con `gh api repos/<owner>/<repo>/git/ref/tags/<tag>`.
 |---|---|---|---|
 | Secretos | Gitleaks | v8.30.1 | Herramienta de clase; modo `dir` + `.gitleaksignore` por fingerprint |
 | SAST | Semgrep | 1.187.0 | Packs de clase, reglas propias, SARIF y `--baseline-commit` (trinquete sin anotar el código) |
+| SAST (pruebas de propiedades) | fast-check sobre `node --test` | fast-check 4.11.0, Node 22 | Comprueba con entradas generadas que `app/security/validate.js` nunca ejecuta lo que recibe; se instala fuera del árbol, con versión exacta y sin scripts, así no entra en `package.json` ni en el SBOM |
 | SBOM | Syft | 1.57.2 | CycloneDX desde `package-lock.json`; ya excluye devDependencies (sin `cypress`) |
 | Vulnerabilidades | Grype | 0.122.1 | Consume el SBOM y el VEX OpenVEX |
 | Licencias | Grant | 0.8.0 | Mismo SBOM; lee las licencias declaradas por Syft |
@@ -45,7 +46,7 @@ y los SHA de las acciones con `gh api repos/<owner>/<repo>/git/ref/tags/<tag>`.
 | DAST | OWASP ZAP | 2.17.1 (`stable` tenía el mismo digest) | Baseline como gate y Automation Framework para el escaneo autenticado |
 
 Acciones (únicas de terceros, todas oficiales): `actions/checkout` v7.0.1, `actions/upload-artifact`
-v7.0.2 y `actions/download-artifact` v8.0.2, fijadas por SHA de commit con el tag en comentario.
+v7.0.2, `actions/download-artifact` v8.0.2 y `actions/setup-node` v7.1.0 (Node 22 para las pruebas de propiedades), fijadas por SHA de commit con el tag en comentario.
 
 ### Ajustes respecto de los flags orientativos del spec (confirmados con la versión fijada)
 
@@ -141,6 +142,9 @@ docker run --rm -v "$PWD:/src" -w /src "$(img GITLEAKS_IMG)" dir /src --config .
 docker run --rm "${CA[@]}" -v "$PWD:/src" -w /src "$(img SEMGREP_IMG)" semgrep scan --config p/default --config p/owasp-top-ten --config .semgrep/ --metrics=off --sarif-output=reportes/semgrep.sarif --json-output=reportes/semgrep.json
 docker run --rm -v "$PWD:/src" -w /src "$(img SEMGREP_IMG)" semgrep --test --config .semgrep/nodegoat.yml .semgrep/nodegoat.js
 docker run --rm "${CA[@]}" -v "$PWD:/src" -w /src -e BASE_SHA="$(git merge-base HEAD origin/main)" "$(img SEMGREP_IMG)" sh -c 'git config --global --add safe.directory /src && semgrep scan --config p/default --config p/owasp-top-ten --config .semgrep/ --metrics=off --severity ERROR --error --baseline-commit "$BASE_SHA"'
+# 2b. sast: pruebas de propiedades (Node 18 o superior; detrás de un proxy con inspección TLS, NODE_EXTRA_CA_CERTS="$EXTRA_CA_BUNDLE")
+npm install --prefix "$TMPDIR/fc" --ignore-scripts fast-check@4.11.0
+NODE_PATH="$TMPDIR/fc/node_modules" node --test test/security/validate.prop.test.js
 # 3. sca
 docker run --rm "${CA[@]}" -v "$PWD:/src" -w /src "$(img SYFT_IMG)" scan dir:/src --exclude './security/**' --exclude './reportes/**' --exclude './.semgrep/**' -o cyclonedx-json=reportes/sbom.cdx.json
 docker run --rm "${CA[@]}" -v "$PWD:/src" -w /src "$(img GRYPE_IMG)" sbom:reportes/sbom.cdx.json -c .grype.yaml --vex security/vex/nodegoat.openvex.json --only-fixed --fail-on critical

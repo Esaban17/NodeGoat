@@ -1,0 +1,3608 @@
+{
+  "version": "2.6.2",
+  "summary": {
+    "title": "NodeGoat – Modelo de amenazas",
+    "owner": "Estuardo Saban / Luis André Morales",
+    "description": "Modelo de amenazas de NodeGoat (RetireEasy, OWASP) sobre el fork Esaban17/NodeGoat, commit base c5cb68a. DFD de nivel 0 y nivel 1 con tres límites de confianza (TB1 Internet ↔ contenedor web, TB2 contenedor web ↔ contenedor mongo, TB3 contenedor web ↔ Internet saliente). 21 amenazas STRIDE en los elementos y flujos del nivel 1. Diseño en security/diseño/diseño.md.",
+    "id": 0
+  },
+  "detail": {
+    "contributors": [
+      {
+        "name": "Estuardo Saban"
+      },
+      {
+        "name": "Luis André Morales"
+      }
+    ],
+    "diagrams": [
+      {
+        "version": "2.6.2",
+        "title": "Nivel 0 – Contexto",
+        "description": "NodeGoat como un solo proceso y sus actores externos.",
+        "diagramType": "STRIDE",
+        "placeholder": "",
+        "thumbnail": "./public/content/images/thumbnail.stride.jpg",
+        "id": 0,
+        "cells": [
+          {
+            "position": {
+              "x": 350,
+              "y": 130
+            },
+            "size": {
+              "width": 320,
+              "height": 320
+            },
+            "attrs": {
+              "label": {
+                "text": "Límite del sistema · contenedores web + mongo"
+              }
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "id": "51d58965-714f-5fb6-b92a-673cd706edcc",
+            "zIndex": -1,
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "Límite del sistema · contenedores web + mongo",
+              "description": "Los dos contenedores de docker compose: web y mongo (docker-compose.yml:3-17).",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 420,
+              "y": 190
+            },
+            "size": {
+              "width": 180,
+              "height": 180
+            },
+            "attrs": {
+              "text": {
+                "text": "NodeGoat\n(RetireEasy)"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": ""
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 3,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "8fac1fbf-0d1e-50a9-85e8-1340633152e1"
+                },
+                {
+                  "group": "right",
+                  "id": "fdb56d24-fb83-5fd2-af21-9c4e01bfef58"
+                },
+                {
+                  "group": "bottom",
+                  "id": "038bfe27-7259-5002-9d8f-2cb2f8901d1e"
+                },
+                {
+                  "group": "left",
+                  "id": "8287aa8e-92ab-5c1e-8ba5-9e50293adf14"
+                }
+              ]
+            },
+            "id": "27e148ad-7051-52ae-84eb-d6e9dd613bb5",
+            "data": {
+              "name": "NodeGoat\n(RetireEasy)",
+              "description": "Toda la aplicación NodeGoat (RetireEasy): contenedor web con Express y contenedor mongo (docker-compose.yml:3-17).",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [],
+              "hasOpenThreats": false,
+              "type": "tm.Process",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": true,
+              "privilegeLevel": "servidor"
+            }
+          },
+          {
+            "position": {
+              "x": 30,
+              "y": 100
+            },
+            "size": {
+              "width": 170,
+              "height": 70
+            },
+            "attrs": {
+              "text": {
+                "text": "Administrador"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": ""
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 4,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "5a4ec8cc-e071-5e59-b875-fac5ab80ddc0"
+                },
+                {
+                  "group": "right",
+                  "id": "2f46b894-9ff4-5cfa-a46a-744011920033"
+                },
+                {
+                  "group": "bottom",
+                  "id": "4dd93ad0-20f1-527f-ba10-ae1d57565acd"
+                },
+                {
+                  "group": "left",
+                  "id": "d0bd61bf-79d6-593d-82f1-6891b336f3d2"
+                }
+              ]
+            },
+            "id": "afc3a49e-55d9-5b7b-a784-533481e4f3f9",
+            "data": {
+              "name": "Administrador",
+              "description": "Usuario con isAdmin=true (artifacts/db-reset.js:20). Tras el login va a /benefits (app/routes/session.js:117).",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [],
+              "hasOpenThreats": false,
+              "type": "tm.Actor",
+              "providesAuthentication": false
+            }
+          },
+          {
+            "position": {
+              "x": 30,
+              "y": 390
+            },
+            "size": {
+              "width": 170,
+              "height": 70
+            },
+            "attrs": {
+              "text": {
+                "text": "Empleado\n(usuario)"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": ""
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 5,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "c2654dd6-d5e9-50f4-8ff1-bdeb34631d65"
+                },
+                {
+                  "group": "right",
+                  "id": "090fb2ae-71e8-57d4-9c05-72dd114bf293"
+                },
+                {
+                  "group": "bottom",
+                  "id": "b1ac3d6f-70de-5a66-bb42-f221b9ea115a"
+                },
+                {
+                  "group": "left",
+                  "id": "6b51eaa3-81e0-5bbd-906c-dae4c1ae0f7b"
+                }
+              ]
+            },
+            "id": "497cd1e5-2f90-5156-b490-46754114b218",
+            "data": {
+              "name": "Empleado\n(usuario)",
+              "description": "Empleado autenticado de RetireEasy. Cuentas semilla en artifacts/db-reset.js:12-37. Llega por HTTP sin TLS (server.js:144-147).",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [],
+              "hasOpenThreats": false,
+              "type": "tm.Actor",
+              "providesAuthentication": false
+            }
+          },
+          {
+            "position": {
+              "x": 830,
+              "y": 100
+            },
+            "size": {
+              "width": 190,
+              "height": 70
+            },
+            "attrs": {
+              "text": {
+                "text": "Sitio externo\n(research / needle)"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": ""
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 6,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "fd16fbb4-e013-534a-9da6-a7c06105c8b0"
+                },
+                {
+                  "group": "right",
+                  "id": "57740aca-be02-52e1-b190-70c0e8f428c6"
+                },
+                {
+                  "group": "bottom",
+                  "id": "2abf1d80-ca6f-5abf-8f28-fad2f0334eea"
+                },
+                {
+                  "group": "left",
+                  "id": "112383ed-22eb-5978-9910-5adc8d9cde1d"
+                }
+              ]
+            },
+            "id": "c8d4d054-50ea-5ee9-a4b2-ff94627dc7b7",
+            "data": {
+              "name": "Sitio externo\n(research / needle)",
+              "description": "Destino de las peticiones del research proxy. Por defecto https://finance.yahoo.com/quote/ (app/views/research.html:17); el cliente puede cambiar la URL (app/routes/research.js:15).",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [],
+              "hasOpenThreats": false,
+              "type": "tm.Actor",
+              "providesAuthentication": false
+            }
+          },
+          {
+            "position": {
+              "x": 830,
+              "y": 390
+            },
+            "size": {
+              "width": 190,
+              "height": 70
+            },
+            "attrs": {
+              "text": {
+                "text": "Khan Academy\n(/learn)"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": ""
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 7,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "bd13f28c-371d-5e50-8389-d6c9b9568fba"
+                },
+                {
+                  "group": "right",
+                  "id": "4ae9dcf7-6e49-5eda-986e-cd265c5a3e9b"
+                },
+                {
+                  "group": "bottom",
+                  "id": "2d2f8a60-413e-59f0-87ef-9b4ab285f9a7"
+                },
+                {
+                  "group": "left",
+                  "id": "d59b10f7-5648-54bd-843d-9ecb70cf0a5b"
+                }
+              ]
+            },
+            "id": "513c0672-b2ff-568c-856d-d87e51300ef1",
+            "data": {
+              "name": "Khan Academy\n(/learn)",
+              "description": "Destino del enlace Learning Resources (app/views/layout.html:62). La app solo responde 302 (app/routes/index.js:70-73); quien conecta es el navegador, por eso queda fuera de las cajas de confianza. El destino real del 302 lo elige el cliente (open redirect).",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [],
+              "hasOpenThreats": false,
+              "type": "tm.Actor",
+              "providesAuthentication": false
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": ""
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 8,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "G01 Operaciones del empleado\nHTTP · formulario + cookie",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "args": {
+                    "keepGradient": true,
+                    "ensureLegibility": true
+                  }
+                }
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "G01 Operaciones del empleado\nHTTP · formulario + cookie",
+              "description": "Login, perfil, contribuciones, allocations, memos y research (app/routes/index.js:33-76); la respuesta es HTML o un 302.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTP",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "d9060941-4394-57ff-b597-1549047147cf",
+            "source": {
+              "cell": "497cd1e5-2f90-5156-b490-46754114b218"
+            },
+            "target": {
+              "cell": "27e148ad-7051-52ae-84eb-d6e9dd613bb5"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": ""
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 9,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "G02 Login y beneficios\nHTTP · formulario + cookie",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "args": {
+                    "keepGradient": true,
+                    "ensureLegibility": true
+                  }
+                }
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "G02 Login y beneficios\nHTTP · formulario + cookie",
+              "description": "Login y GET/POST /benefits (app/routes/index.js:34,55-56).",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTP",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "3fb95c94-1469-5133-891f-f7d425b7fc87",
+            "source": {
+              "cell": "afc3a49e-55d9-5b7b-a784-533481e4f3f9"
+            },
+            "target": {
+              "cell": "27e148ad-7051-52ae-84eb-d6e9dd613bb5"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": ""
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "G03 GET url+symbol ↔ cuerpo\nHTTP/HTTPS · needle",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "args": {
+                    "keepGradient": true,
+                    "ensureLegibility": true
+                  }
+                }
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "G03 GET url+symbol ↔ cuerpo\nHTTP/HTTPS · needle",
+              "description": "needle.get(req.query.url + req.query.symbol) y el cuerpo se devuelve sin filtrar (app/routes/research.js:15-27).",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTP/HTTPS",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "0973d3ff-6cc8-55f9-baad-77d7a9c321a4",
+            "source": {
+              "cell": "27e148ad-7051-52ae-84eb-d6e9dd613bb5"
+            },
+            "target": {
+              "cell": "c8d4d054-50ea-5ee9-a4b2-ff94627dc7b7"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": ""
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 11,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "G04 El navegador sigue el 302 de /learn\nHTTPS solo en el enlace del menú",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "args": {
+                    "keepGradient": true,
+                    "ensureLegibility": true
+                  }
+                }
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "G04 El navegador sigue el 302 de /learn\nHTTPS solo en el enlace del menú",
+              "description": "La app solo responde 302 con Location=req.query.url (app/routes/index.js:70-73); el servidor no contacta a Khan Academy, lo hace el navegador. El destino lo controla quien arma la URL (open redirect, AM-03): HTTPS solo está garantizado para el enlace del menú (app/views/layout.html:62).",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS solo en el enlace del menú",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "cf1308a4-e0f7-57ff-a33f-5088cf30479c",
+            "source": {
+              "cell": "497cd1e5-2f90-5156-b490-46754114b218"
+            },
+            "target": {
+              "cell": "513c0672-b2ff-568c-856d-d87e51300ef1"
+            },
+            "vertices": [
+              {
+                "x": 115,
+                "y": 540
+              },
+              {
+                "x": 925,
+                "y": 540
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "version": "2.6.2",
+        "title": "Nivel 1 – Componentes",
+        "description": "Procesos de Express, almacenes y flujos con protocolo y dato, en cuatro zonas de confianza. Los límites TB1, TB2 y TB3 son los cruces entre la zona del contenedor web y las otras tres. Khan Academy queda fuera de las cajas: solo la contacta el navegador.",
+        "diagramType": "STRIDE",
+        "placeholder": "",
+        "thumbnail": "./public/content/images/thumbnail.stride.jpg",
+        "id": 1,
+        "cells": [
+          {
+            "position": {
+              "x": 10,
+              "y": 50
+            },
+            "size": {
+              "width": 190,
+              "height": 600
+            },
+            "attrs": {
+              "label": {
+                "text": "TB1 · Internet ↔ contenedor web"
+              }
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "id": "ab6630d7-2be6-54eb-8709-0a3b85b46853",
+            "zIndex": -1,
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "TB1 · Internet ↔ contenedor web",
+              "description": "Lado Internet de TB1: navegadores de empleados y administradores, no confiables. El puerto 4000 se publica como 4000:4000 (docker-compose.yml:10-11) y el servidor escucha en HTTP (server.js:144-147).",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 350,
+              "y": 20
+            },
+            "size": {
+              "width": 500,
+              "height": 650
+            },
+            "attrs": {
+              "label": {
+                "text": "Contenedor web · Node.js + Express (:4000)"
+              }
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "id": "db200ad1-fad5-5951-b724-703de0f8bf4c",
+            "zIndex": -1,
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "Contenedor web · Node.js + Express (:4000)",
+              "description": "Servicio web de docker compose (docker-compose.yml:4-11): imagen node:12-alpine (Dockerfile:7), usuario node (Dockerfile:17). Aloja los cuatro procesos de Express y la MemoryStore.",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 910,
+              "y": 130
+            },
+            "size": {
+              "width": 280,
+              "height": 220
+            },
+            "attrs": {
+              "label": {
+                "text": "TB2 · contenedor web ↔ contenedor mongo (red Docker)"
+              }
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "id": "6fdb596f-5bf6-5a44-8733-d0bd0e921000",
+            "zIndex": -1,
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "TB2 · contenedor web ↔ contenedor mongo (red Docker)",
+              "description": "TB2: red Docker del proyecto compose. Mongo solo se expone a esa red (expose 27017, docker-compose.yml:16-17) y MONGODB_URI no lleva credenciales (docker-compose.yml:8).",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 910,
+              "y": 525
+            },
+            "size": {
+              "width": 280,
+              "height": 135
+            },
+            "attrs": {
+              "label": {
+                "text": "TB3 · contenedor web ↔ Internet saliente"
+              }
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "id": "dde0b4de-59d6-5b8a-a636-034525a4b87f",
+            "zIndex": -1,
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "TB3 · contenedor web ↔ Internet saliente",
+              "description": "TB3: destinos que contacta el servidor con needle.get (app/routes/research.js:15-16). No hay lista de destinos permitidos. Khan Academy no está en esta caja: al destino del 302 de /learn lo contacta el navegador, no el servidor (app/routes/index.js:70-73).",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 25,
+              "y": 110
+            },
+            "size": {
+              "width": 150,
+              "height": 60
+            },
+            "attrs": {
+              "text": {
+                "text": "Administrador"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": ""
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 3,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "1ea71d7a-0431-5fdf-874f-21a1ee921a72"
+                },
+                {
+                  "group": "right",
+                  "id": "38f3402f-e2b6-53b7-9d52-2f01da4830cf"
+                },
+                {
+                  "group": "bottom",
+                  "id": "037711bb-e5d8-5da9-a467-d4c9e2ef30a2"
+                },
+                {
+                  "group": "left",
+                  "id": "9ac53eda-6fe2-5bfb-8ef7-01721268d52e"
+                }
+              ]
+            },
+            "id": "310d8a5d-1ecc-5f85-855f-089a12408567",
+            "data": {
+              "name": "Administrador",
+              "description": "Usuario con isAdmin=true (artifacts/db-reset.js:20). Tras el login va a /benefits (app/routes/session.js:117).",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [],
+              "hasOpenThreats": false,
+              "type": "tm.Actor",
+              "providesAuthentication": false
+            }
+          },
+          {
+            "position": {
+              "x": 25,
+              "y": 330
+            },
+            "size": {
+              "width": 150,
+              "height": 60
+            },
+            "attrs": {
+              "text": {
+                "text": "Empleado\n(usuario)"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": ""
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 4,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "a3efa556-9392-5608-aada-b4632f83e6fe"
+                },
+                {
+                  "group": "right",
+                  "id": "c944ce8e-a0d9-5f59-b4ba-cfce538b6c8e"
+                },
+                {
+                  "group": "bottom",
+                  "id": "98376a18-8c36-5866-a035-91a640429aed"
+                },
+                {
+                  "group": "left",
+                  "id": "4aa34790-7959-5354-86e0-2455fc3a70b9"
+                }
+              ]
+            },
+            "id": "e383ffd5-6306-5bad-aeee-32aae03f671d",
+            "data": {
+              "name": "Empleado\n(usuario)",
+              "description": "Empleado autenticado de RetireEasy. Cuentas semilla en artifacts/db-reset.js:12-37. Llega por HTTP sin TLS (server.js:144-147).",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [],
+              "hasOpenThreats": false,
+              "type": "tm.Actor",
+              "providesAuthentication": false
+            }
+          },
+          {
+            "position": {
+              "x": 410,
+              "y": 70
+            },
+            "size": {
+              "width": 130,
+              "height": 130
+            },
+            "attrs": {
+              "text": {
+                "text": "Sesión y\nautenticación"
+              },
+              "body": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": ""
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 5,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "d9723531-6ed0-5da8-8b8f-b69f0e0e3f58"
+                },
+                {
+                  "group": "right",
+                  "id": "aa63c0e4-1a89-5f71-b4e4-9cbaadb34f02"
+                },
+                {
+                  "group": "bottom",
+                  "id": "1620afd8-89e6-5106-a4a5-836ea8f7945a"
+                },
+                {
+                  "group": "left",
+                  "id": "6489e2bb-197f-5ab1-a077-30f649360c1b"
+                }
+              ]
+            },
+            "id": "5ce6958a-7dc5-5202-a264-5ae201ab2d44",
+            "data": {
+              "name": "Sesión y\nautenticación",
+              "description": "express-session (server.js:78-102) y app/routes/session.js: login (:53-119), signup (:189-254), logout (:121-123) y los middlewares isLoggedIn (:36-42) e isAdmin (:25-34). Usa UserDAO (app/data/user-dao.js).",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "id": "990470aa-c2a3-5fad-b4ed-d558b208893f",
+                  "number": 1,
+                  "title": "AM-01 Sesión sin regenerar al iniciar sesión (fijación de sesión)",
+                  "type": "Spoofing",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "High",
+                  "score": "Alto (Impacto Alto × Probabilidad Media)",
+                  "description": "Un atacante obtiene un `connect.sid` anónimo (cada petición sin cookie crea una sesión: `server.js:84-85`) y consigue que la víctima lo use, por ejemplo desde una red sin TLS. El login solo guarda `userId` en esa misma sesión (`app/routes/session.js:116`; el `regenerate` está comentado en `app/routes/session.js:104-115`), así que el atacante, con el mismo ID, entra como la víctima, incluido el administrador.",
+                  "mitigation": "[Mitigar] Llamar a `req.session.regenerate()` antes de guardar `userId`, como ya hace el registro (`app/routes/session.js:234`) y como indica el comentario de `app/routes/session.js:104-115`; añadir `cookie.secure` cuando haya TLS. (ASVS V3.2.1 · Control: revisión manual / pentest)"
+                },
+                {
+                  "id": "73ea9c50-42b5-533a-b8fe-dd5a7c98aa36",
+                  "number": 10,
+                  "title": "AM-10 Log injection con el nombre de usuario",
+                  "type": "Repudiation",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "score": "Medio (Impacto Bajo × Probabilidad Alta)",
+                  "description": "Un atacante envía `POST /login` con `userName=x%0d%0a` seguido de una línea falsa y fabrica entradas en el log para ocultar su rastro o culpar a otro usuario. La app escribe el valor sin codificar con `console.log(\"Error: attempt to login with invalid user: \", userName)` (`app/routes/session.js:64`); el arreglo, que reemplaza los saltos de línea, está comentado (`app/routes/session.js:66-80`).",
+                  "mitigation": "[Mitigar] Reemplazar o codificar `\\r` y `\\n` antes de registrar el dato, como indica el código comentado, y usar un logger estructurado que escape los valores. (ASVS V7.3.1 · Control: revisión manual / pentest)"
+                },
+                {
+                  "id": "0eca2f89-affc-54aa-b1de-89367e3be425",
+                  "number": 15,
+                  "title": "AM-15 Secretos embebidos en el repositorio y en la imagen",
+                  "type": "Information disclosure",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "score": "Medio (Impacto Medio × Probabilidad Media)",
+                  "description": "Cualquiera que lea el repositorio público obtiene `cookieSecret` y `cryptoKey` (`config/env/all.js:8-9`), la clave de la API de ZAP (`config/env/development.js:6`, `config/env/test.js:6`) y la llave privada RSA (`artifacts/cert/server.key:1`). El `Dockerfile` la copia a la imagen (`Dockerfile:13`) porque `.dockerignore` no la excluye (`.dockerignore:1-6`). Leerlos lo puede hacer cualquiera, pero aprovecharlos necesita otra condición: `cookieSecret` firma las cookies de sesión (`server.js:82`), pero hace falta conocer el ID de una sesión válida; `cryptoKey` solo la usa el cifrado comentado (`app/data/profile-dao.js:15-40`) y la llave es de un HTTPS que también está comentado (`server.js:18-28`).",
+                  "mitigation": "[Mitigar] Leer `COOKIE_SECRET` y `CRYPTO_KEY` del entorno, con un valor aleatorio por proceso si faltan; quitar `zapApiKey` del código y borrar `artifacts/cert/` (G6, H3); mantener el gate `secretos`. La llave sigue en el historial de git: es un certificado autofirmado vencido en 2016 y sin uso. (ASVS V2.10.4 · Control: secretos + SAST)"
+                },
+                {
+                  "id": "5fb047c3-70e3-53f2-a8ce-584997548661",
+                  "number": 16,
+                  "title": "AM-16 Credenciales y secretos escritos en el log al arrancar",
+                  "type": "Information disclosure",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "Low",
+                  "score": "Bajo (Impacto Medio × Probabilidad Baja)",
+                  "description": "Quien tenga acceso a los logs del contenedor (`docker logs`, el log del CI) ve credenciales y secretos: `artifacts/db-reset.js:98-99` imprime cada usuario semilla con su contraseña en cada arranque (`docker-compose.yml:9`) y `config/config.js:12-13` imprime toda la configuración, incluidos `cookieSecret` y `cryptoKey` (`config/env/all.js:8-9`).",
+                  "mitigation": "[Mitigar] No imprimir contraseñas ni la configuración: registrar solo los nombres de usuario sembrados y las claves de configuración, sin sus valores. G6 mueve los secretos al entorno pero no cambia estos `console.log`. (ASVS V7.1.1 · Control: revisión manual)"
+                },
+                {
+                  "id": "e8a0cf01-c982-5d30-8562-183583ba98bf",
+                  "number": 20,
+                  "title": "AM-20 Contenedor con base sin soporte y npm/yarn en runtime",
+                  "type": "Elevation of privilege",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "score": "Medio (Impacto Medio × Probabilidad Media)",
+                  "description": "Si un atacante ejecuta código en el contenedor (por ejemplo con el `eval` de AM-04), la imagen `node:12-alpine` (Node 12 sin soporte desde 2022, sin digest: `Dockerfile:1`, `Dockerfile:7`) no recibe parches y trae `npm` y `yarn` para instalar herramientas. `COPY` copia todo el contexto, incluida la llave privada (`Dockerfile:13`), y no hay `HEALTHCHECK`. El `USER node` (`Dockerfile:17`) limita el daño. La amenaza es del contenedor web, pero en Threat Dragon una caja de límite no admite amenazas: se cuelga de SES, uno de los procesos que corren en él.",
+                  "mitigation": "[Mitigar] `node:22-alpine` fijada por digest, `npm ci --omit=dev --ignore-scripts`, sin `npm`, `npx` ni `yarn` en runtime, código de solo lectura, `HEALTHCHECK`, `cap_drop: ALL` y `no-new-privileges` en compose (G4, H1). (ASVS V14.2.1 · Control: IaC)"
+                }
+              ],
+              "hasOpenThreats": true,
+              "type": "tm.Process",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": true,
+              "privilegeLevel": "anónimo → usuario"
+            }
+          },
+          {
+            "position": {
+              "x": 410,
+              "y": 300
+            },
+            "size": {
+              "width": 130,
+              "height": 130
+            },
+            "attrs": {
+              "text": {
+                "text": "Módulos de\nnegocio"
+              },
+              "body": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": ""
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 6,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "e376c296-5c77-56df-b55a-5c1282acc9ca"
+                },
+                {
+                  "group": "right",
+                  "id": "8852f204-0783-52e4-8c47-9683327548d8"
+                },
+                {
+                  "group": "bottom",
+                  "id": "7aaf55ce-b724-5a2c-aeb2-0efbce77d4ae"
+                },
+                {
+                  "group": "left",
+                  "id": "aec8732a-4513-5d9b-8c37-be41ca0b44b4"
+                }
+              ]
+            },
+            "id": "b200fc11-d2cd-545d-8f49-ec05549cc39c",
+            "data": {
+              "name": "Módulos de\nnegocio",
+              "description": "Rutas de negocio (app/routes/index.js:47-73): profile, contributions, allocations, benefits, memos y /learn, con sus DAO en app/data/. Todas exigen isLoggedIn; /benefits no exige isAdmin (app/routes/index.js:55-56).",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "id": "0ce25098-7765-5ff9-9c4a-b9a8e241ec49",
+                  "number": 3,
+                  "title": "AM-03 Open redirect de /learn usado para phishing",
+                  "type": "Spoofing",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "score": "Medio (Impacto Medio × Probabilidad Media)",
+                  "description": "Un atacante envía a un empleado con sesión activa el enlace `/learn?url=https://evil.example/`, que lleva el dominio real de la app. `/learn` responde `res.redirect(req.query.url)` sin comprobar el destino (`app/routes/index.js:70-73`) y el navegador llega a una copia falsa del login que roba sus credenciales. El enlace legítimo apunta a Khan Academy (`app/views/layout.html:62`).",
+                  "mitigation": "[Mitigar] Redirigir solo a destinos de una lista de permitidos (hoy un único enlace, el de Khan Academy) y mandar cualquier otra URL a `/dashboard`: `safeRedirect()` en G11 (H7). (ASVS V5.1.5 · Control: SAST)"
+                },
+                {
+                  "id": "df67fcfa-d4b6-5edc-8be3-15b730570fa2",
+                  "number": 4,
+                  "title": "AM-04 Inyección de código con eval en las contribuciones",
+                  "type": "Tampering",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "High",
+                  "score": "Crítico (Impacto Alto × Probabilidad Alta)",
+                  "description": "Un usuario autenticado, incluso uno recién registrado en `/signup`, envía `preTax=process.exit(1)` o `while(true){}` a `POST /contributions`. El servidor pasa `req.body.preTax`, `afterTax` y `roth` a `eval` (`app/routes/contributions.js:32-34`) y ejecuta el código con los privilegios del proceso: puede leer la configuración, conectarse a MongoDB sin credenciales (`docker-compose.yml:8`) o terminar el proceso.",
+                  "mitigation": "[Mitigar] No evaluar la entrada: convertirla con `toPercent()`, que solo acepta `^\\d{1,2}$` (G5, H2). La corrección añade al pipeline pruebas de propiedades de `toPercent()`; la regla propia `nodegoat-eval-request` sigue como control. (ASVS V5.2.4 · Control: SAST)"
+                },
+                {
+                  "id": "00959d99-5374-52fb-9cc8-090b73f0b021",
+                  "number": 9,
+                  "title": "AM-09 Sin auditoría de logins ni de cambios de perfil",
+                  "type": "Repudiation",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "score": "Medio (Impacto Medio × Probabilidad Media)",
+                  "description": "Con una contraseña robada, alguien cambia la cuenta bancaria o el SSN de un empleado y después nadie puede demostrar quién fue. La app no registra los logins correctos ni las contraseñas inválidas (`app/routes/session.js:90-98`, `app/routes/session.js:116`); un cambio de perfil solo deja «Updated user profile», sin usuario ni valores (`app/data/profile-dao.js:85`), y uno de beneficios, «Updated benefits» (`app/data/benefits-dao.js:33`).",
+                  "mitigation": "[Mitigar] Registrar en un log estructurado cada login (correcto y fallido), logout y cambio de perfil o de beneficios, con usuario, IP, hora y acción, sin credenciales, y enviarlo a un destino que el servicio web no pueda borrar. (ASVS V7.1.3 · Control: revisión manual / pentest)"
+                },
+                {
+                  "id": "8ffa1aea-9f72-5d8d-8fe2-cf283e421c6e",
+                  "number": 11,
+                  "title": "AM-11 IDOR en allocations: se lee la de otro usuario",
+                  "type": "Information disclosure",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "High",
+                  "score": "Alto (Impacto Medio × Probabilidad Alta)",
+                  "description": "Un usuario autenticado cambia el número de la URL, de `/allocations/2` a `/allocations/3`, y ve las allocations de otro empleado. El handler toma el `userId` de la URL y no de la sesión (`app/routes/allocations.js:16-18`; el arreglo con `req.session` está comentado en `app/routes/allocations.js:12-15`) y el DAO consulta con ese valor (`app/data/allocations-dao.js:81-83`).",
+                  "mitigation": "[Mitigar] Tomar `userId` de `req.session`, como indica el código comentado, e ignorar el de la URL. No se corrige en este proyecto: queda como excepción documentada y como caso del pentest. (ASVS V4.2.1 · Control: revisión manual / pentest)"
+                },
+                {
+                  "id": "e0d93123-26d4-5292-95fb-e93599f35d88",
+                  "number": 18,
+                  "title": "AM-18 Un solo request detiene la app: while(true) por eval o $where",
+                  "type": "Denial of service",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "High",
+                  "score": "Crítico (Impacto Alto × Probabilidad Alta)",
+                  "description": "Node atiende todo en un solo hilo. Un usuario autenticado envía `preTax=while(true){}` a `POST /contributions` y el `eval` (`app/routes/contributions.js:32`) bloquea el event loop para todos; con `threshold=0';while(true){}'` en `GET /allocations/2`, el `$where` (`app/data/allocations-dao.js:78`) deja la consulta colgada y a MongoDB ocupado. Con `process.exit(1)`, el `until` de compose reinicia la app y vuelve a ejecutar `db-reset.js`, que borra y resiembra la base (`docker-compose.yml:9`; `artifacts/db-reset.js:79-81`).",
+                  "mitigation": "[Mitigar] Eliminar las dos vías de ejecución de código: `toPercent()` en G5 (H2) y `toThreshold()` con `$gt` en G10 (H6). Cada corrección añade al pipeline las pruebas de propiedades de su función; las reglas propias `nodegoat-eval-request` y `nodegoat-mongo-where-interpolation` siguen como control. (ASVS V5.2.4, V5.3.4 · Control: SAST)"
+                },
+                {
+                  "id": "86d662f6-ec00-5b0a-a17d-96a3934ade54",
+                  "number": 19,
+                  "title": "AM-19 /benefits sin comprobar el rol de administrador",
+                  "type": "Elevation of privilege",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "High",
+                  "score": "Crítico (Impacto Alto × Probabilidad Alta)",
+                  "description": "Un empleado sin privilegios abre `/benefits` o envía `POST /benefits` con `userId` y `benefitStartDate`: las rutas solo exigen `isLoggedIn` (`app/routes/index.js:55-56`). `isAdmin` existe (`app/routes/session.js:25-34`) pero ninguna ruta lo usa (el arreglo está comentado en `app/routes/index.js:57-60`) y solo se oculta el menú (`app/views/layout.html:48-50`). Así ve a los empleados (`app/data/benefits-dao.js:16-20`) y cambia sus fechas de beneficio (`app/data/benefits-dao.js:23-30`): lee y modifica datos de todos los usuarios, no solo los propios.",
+                  "mitigation": "[Mitigar] Encadenar `isAdmin` después de `isLoggedIn` en las dos rutas, como indica el código comentado. No se corrige en este proyecto: queda como excepción documentada y como caso del pentest. (ASVS V4.1.3 · Control: revisión manual / pentest)"
+                }
+              ],
+              "hasOpenThreats": true,
+              "type": "tm.Process",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": true,
+              "privilegeLevel": "usuario autenticado"
+            }
+          },
+          {
+            "position": {
+              "x": 410,
+              "y": 525
+            },
+            "size": {
+              "width": 130,
+              "height": 130
+            },
+            "attrs": {
+              "text": {
+                "text": "Research\nproxy"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": ""
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 7,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "32e6d872-bcc1-5af9-b416-dc731af0f963"
+                },
+                {
+                  "group": "right",
+                  "id": "51b2d0dd-8373-529e-817c-987184ce0708"
+                },
+                {
+                  "group": "bottom",
+                  "id": "cb018170-4195-5a88-9625-9abc60d3d62a"
+                },
+                {
+                  "group": "left",
+                  "id": "2aae2778-8473-571d-a7dc-c976e0d6520b"
+                }
+              ]
+            },
+            "id": "56a746b3-a531-511f-99ee-423aac20dfdb",
+            "data": {
+              "name": "Research\nproxy",
+              "description": "app/routes/research.js:12-34: needle.get(req.query.url + req.query.symbol) y devuelve el cuerpo sin filtrar.",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [],
+              "hasOpenThreats": false,
+              "type": "tm.Process",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": true,
+              "privilegeLevel": "usuario autenticado"
+            }
+          },
+          {
+            "position": {
+              "x": 625,
+              "y": 195
+            },
+            "size": {
+              "width": 110,
+              "height": 110
+            },
+            "attrs": {
+              "text": {
+                "text": "Motor\nSwig"
+              },
+              "body": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": ""
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 8,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "6ccdd392-b059-58ca-84e2-5697a55ace63"
+                },
+                {
+                  "group": "right",
+                  "id": "64485eb6-40e6-5bcb-90c6-faeda5c2e68c"
+                },
+                {
+                  "group": "bottom",
+                  "id": "658ce466-99d1-5827-9224-d821389642c4"
+                },
+                {
+                  "group": "left",
+                  "id": "2fd535e6-2086-5b2a-82d4-ae4029f6ca70"
+                }
+              ]
+            },
+            "id": "9a74d433-eb0f-55d7-b036-abef6ef6e83f",
+            "data": {
+              "name": "Motor\nSwig",
+              "description": "Swig 1.4.2 vía consolidate (server.js:116-118) con autoescape desactivado (server.js:135-142). Vistas en app/views/.",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "id": "6baf954f-1c62-5192-ab0b-e66d0699af0a",
+                  "number": 6,
+                  "title": "AM-06 XSS almacenado en los memos",
+                  "type": "Tampering",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "High",
+                  "score": "Alto (Impacto Alto × Probabilidad Media)",
+                  "description": "Un usuario guarda un memo con Markdown que evade el `sanitize` de marked 0.3.5 (`server.js:126-128`): GHSA-vfvf-mqq8-rwqc (entidades HTML) o GHSA-7px7-7xjx-hxm8 (URI `data:`). Todos los usuarios ven todos los memos (`app/data/memos-dao.js:28-30`) y Swig, con `autoescape: false` (`server.js:135-142`), imprime la salida de `marked` tal cual (`app/views/memos.html:31`): el script corre con la sesión de quien abre `/memos`, cualquier usuario autenticado.",
+                  "mitigation": "[Mitigar] Activar `autoescape` en Swig y marcar con `safe` solo la salida de `marked`; actualizar `marked` dentro de semver, a 0.3.19 (G12, H8). En este proyecto solo se actualiza `marked`: `autoescape: false` queda como excepción documentada y se prueba en el pentest. (ASVS V5.3.3, V14.2.1 · Control: revisión manual / pentest + SCA)"
+                },
+                {
+                  "id": "cc57f2fc-0f4c-5d07-aea0-2abe429448b5",
+                  "number": 21,
+                  "title": "AM-21 Dependencias de runtime con vulnerabilidades críticas conocidas",
+                  "type": "Elevation of privilege",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "High",
+                  "score": "Alto (Impacto Alto × Probabilidad Media)",
+                  "description": "`npm audit` sobre `package-lock.json` (2026-12-02) da 52 vulnerabilidades de runtime, 17 críticas y 25 altas. De las críticas, la de camino más directo desde HTTP es `bson` 1.0.9 (`package-lock.json:16078`), que trae el driver `mongodb` (`package.json:18`). Su aviso (GHSA-v8w9-2789-6hhr, CVE-2020-7610, CWE-502) dice que las versiones anteriores a 1.1.4 ignoran un `_bsontype` desconocido y serializan el objeto como documento y no como el tipo BSON previsto; el body parser JSON (`server.js:71`) deja que cualquier cliente envíe esos objetos. Va en E por el peor caso que declara el aviso (CVSS 9.8: por red, sin privilegios y con impacto alto en confidencialidad, integridad y disponibilidad), es decir, que un cliente sin privilegios lea o cambie datos que la app no le concede. El aviso no documenta una escalada concreta: el impacto Alto es ese peor caso, no algo demostrado. `marked` se trata en AM-06. `forever` (`package.json:15`) arrastra una cadena crítica (minimist, nconf) pero solo lo usa `Procfile:1`: no es alcanzable por HTTP.",
+                  "mitigation": "[Mitigar] Quitar `forever` y cambiar el `Procfile` a `node server.js` (G7, H4); actualizar dentro de semver las dependencias de runtime con `npm audit fix --omit=dev` (G12, H8; `marked` se detalla en AM-06). `swig` no tiene corrección y se declara `not_affected` en el VEX; `bson` y `mongodb@2` quedan como excepción documentada, con plan de migrar el driver. (ASVS V14.2.1 · Control: SCA)"
+                }
+              ],
+              "hasOpenThreats": true,
+              "type": "tm.Process",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": true,
+              "privilegeLevel": "servidor"
+            }
+          },
+          {
+            "position": {
+              "x": 655,
+              "y": 50
+            },
+            "size": {
+              "width": 180,
+              "height": 60
+            },
+            "attrs": {
+              "text": {
+                "text": "MemoryStore\nde sesiones"
+              },
+              "topLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": ""
+              },
+              "bottomLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": ""
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 9,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "087d26b6-4e52-5048-92b6-d8cea45b8c9a"
+                },
+                {
+                  "group": "right",
+                  "id": "fd17b2d5-595d-5dd6-898a-4fb3446156fe"
+                },
+                {
+                  "group": "bottom",
+                  "id": "6110e72e-9072-5aa1-87b6-9292bd547064"
+                },
+                {
+                  "group": "left",
+                  "id": "46495937-44cd-5382-bf9a-7d8dbd6b33b0"
+                }
+              ]
+            },
+            "id": "8b1870a2-85ed-5cdb-8ade-3028283bb724",
+            "data": {
+              "name": "MemoryStore\nde sesiones",
+              "description": "Almacén de sesiones por defecto de express-session: server.js:78-102 no define store y express-session 1.15.6 usa MemoryStore (express-session@1.15.6/index.js:99). Guarda el userId de cada sesión (app/routes/session.js:116). Se pierde al reiniciar.",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [],
+              "hasOpenThreats": false,
+              "type": "tm.Store",
+              "isALog": false,
+              "storesCredentials": false,
+              "isEncrypted": false,
+              "isSigned": false
+            }
+          },
+          {
+            "position": {
+              "x": 940,
+              "y": 200
+            },
+            "size": {
+              "width": 220,
+              "height": 100
+            },
+            "attrs": {
+              "text": {
+                "text": "MongoDB\n(users, allocations,\ncontributions, memos,\ncounters)"
+              },
+              "topLine": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": ""
+              },
+              "bottomLine": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": ""
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 10,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "bae2ed65-f5d2-5686-b5bd-c5732ec617cd"
+                },
+                {
+                  "group": "right",
+                  "id": "582d435c-3790-5fce-9d4f-f6b89eb95241"
+                },
+                {
+                  "group": "bottom",
+                  "id": "491cec0c-bd4d-5ba7-a805-1b1ca741d07a"
+                },
+                {
+                  "group": "left",
+                  "id": "4ba0d856-6610-5f8e-9b02-94ff3f06e5a5"
+                }
+              ]
+            },
+            "id": "d78e1f66-360c-516c-b9fd-91c25954266a",
+            "data": {
+              "name": "MongoDB\n(users, allocations,\ncontributions, memos,\ncounters)",
+              "description": "MongoDB, imagen mongo:4.4 (docker-compose.yml:14). Base nodegoat con las colecciones users, allocations, contributions, memos y counters (artifacts/db-reset.js:71-77). Sin credenciales en MONGODB_URI (docker-compose.yml:8) ni TLS. Guarda las contraseñas en claro (app/data/user-dao.js:25) y los datos del perfil sin cifrar (app/data/profile-dao.js:53-65).",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "id": "dfe849a2-99f6-5fe3-9979-e9a21d1ae636",
+                  "number": 13,
+                  "title": "AM-13 Contraseñas y datos personales y financieros en claro en MongoDB",
+                  "type": "Information disclosure",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "High",
+                  "score": "Alto (Impacto Alto × Probabilidad Media)",
+                  "description": "Quien lea la base (por un respaldo, otra vulnerabilidad o un acceso a la red de compose, donde Mongo no pide credenciales: `docker-compose.yml:8`) obtiene las contraseñas tal como se escribieron (`app/data/user-dao.js:25`, comparadas con `===` en `app/data/user-dao.js:61`) y el SSN, la fecha de nacimiento, la dirección y las cuentas bancarias sin cifrar (`app/data/profile-dao.js:53-65`). El hash y el cifrado existen, pero comentados (`app/data/user-dao.js:26-30`, `app/data/profile-dao.js:15-40`).",
+                  "mitigation": "[Mitigar] Guardar las contraseñas con una función de hash de contraseña mantenida (`bcrypt` o argon2). No sirve el paquete declarado, `bcrypt-nodejs@0.0.3` (`package.json:8`): está abandonado y, aunque se importa (`app/data/user-dao.js:1`), solo se llama desde código comentado (`app/data/user-dao.js:26-30`). Cifrar `ssn`, `dob` y las cuentas con una llave fuera del repositorio. No se corrige en este proyecto: queda como excepción documentada (app de entrenamiento sin datos reales) y como caso del pentest. (ASVS V2.4.1, V6.1.1 · Control: revisión manual / pentest)"
+                }
+              ],
+              "hasOpenThreats": true,
+              "type": "tm.Store",
+              "isALog": false,
+              "storesCredentials": true,
+              "isEncrypted": false,
+              "isSigned": false
+            }
+          },
+          {
+            "position": {
+              "x": 940,
+              "y": 575
+            },
+            "size": {
+              "width": 220,
+              "height": 64
+            },
+            "attrs": {
+              "text": {
+                "text": "Sitio externo\n(research / needle)"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": ""
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 11,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "e24f5e1d-2256-5a6c-8ee3-7ccfb746412e"
+                },
+                {
+                  "group": "right",
+                  "id": "93ea9b37-9265-565a-92cb-cc27a5d7548d"
+                },
+                {
+                  "group": "bottom",
+                  "id": "7ceb2b79-7b7a-5782-a3ba-db0ff2f0d12f"
+                },
+                {
+                  "group": "left",
+                  "id": "0ecfe52d-5276-5ca7-bb82-e441998b4e09"
+                }
+              ]
+            },
+            "id": "1a30e3ff-0ff7-5484-a88c-913eda5f52db",
+            "data": {
+              "name": "Sitio externo\n(research / needle)",
+              "description": "Destino de las peticiones del research proxy. Por defecto https://finance.yahoo.com/quote/ (app/views/research.html:17); el cliente puede cambiar la URL (app/routes/research.js:15).",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [],
+              "hasOpenThreats": false,
+              "type": "tm.Actor",
+              "providesAuthentication": false
+            }
+          },
+          {
+            "position": {
+              "x": 940,
+              "y": 690
+            },
+            "size": {
+              "width": 220,
+              "height": 52
+            },
+            "attrs": {
+              "text": {
+                "text": "Khan Academy\n(/learn)"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": ""
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 12,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "88afa32c-bf1d-5f10-afae-dee134308b46"
+                },
+                {
+                  "group": "right",
+                  "id": "edabdd49-7e1c-594d-a1d1-eaa4b9f64366"
+                },
+                {
+                  "group": "bottom",
+                  "id": "7cd87763-fc39-5bae-994e-4945e51aba12"
+                },
+                {
+                  "group": "left",
+                  "id": "91863eac-e0a9-5418-8ddb-f21d7a3b5b55"
+                }
+              ]
+            },
+            "id": "ade2cd87-aec2-52a8-ada3-a815f30e258c",
+            "data": {
+              "name": "Khan Academy\n(/learn)",
+              "description": "Destino del enlace Learning Resources (app/views/layout.html:62). La app solo responde 302 (app/routes/index.js:70-73); quien conecta es el navegador, por eso queda fuera de las cajas de confianza. El destino real del 302 lo elige el cliente (open redirect).",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [],
+              "hasOpenThreats": false,
+              "type": "tm.Actor",
+              "providesAuthentication": false
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "red",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": ""
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 13,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F01 Login y registro\nHTTP · urlencoded",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "args": {
+                    "keepGradient": true,
+                    "ensureLegibility": true
+                  }
+                }
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F01 Login y registro\nHTTP · urlencoded",
+              "description": "POST /login y /signup con userName y password (app/routes/session.js:54-57, :191-198). La respuesta trae Set-Cookie connect.sid y redirige a /dashboard (app/routes/session.js:116-117). Cruza TB1.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTP",
+              "threats": [
+                {
+                  "id": "a4360d0c-4410-56e1-8310-35405d0f8088",
+                  "number": 2,
+                  "title": "AM-02 Fuerza bruta y credenciales por defecto en el login",
+                  "type": "Spoofing",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "High",
+                  "score": "Crítico (Impacto Alto × Probabilidad Alta)",
+                  "description": "Un atacante envía miles de `POST /login` contra `admin`, `user1` o `user2` sin que nada lo frene: no hay límite de intentos ni bloqueo (`app/routes/session.js:53-119`) ni una librería de límite de tasa (`package.json:7-23`). Las contraseñas semilla están publicadas (`README.md:22-23`), se resiembran en cada arranque (`artifacts/db-reset.js:12-37`) y la política acepta cualquier texto de 1 a 20 caracteres (`app/routes/session.js:144`). Se modela sobre el flujo F01 porque el ataque son las credenciales que viajan por él: SES las recibe igual sin importar quién o cuántas veces las envíe.",
+                  "mitigation": "[Mitigar] Limitar los intentos fallidos por cuenta y por IP (retardo creciente o bloqueo temporal), rechazar contraseñas débiles o filtradas, cambiar las contraseñas semilla en cualquier despliegue real y registrar los fallos (AM-09). (ASVS V2.2.1 · Control: revisión manual / pentest)"
+                },
+                {
+                  "id": "4d0553e5-85f1-51c0-86b2-d1f17a95b013",
+                  "number": 12,
+                  "title": "AM-12 Enumeración de usuarios por los mensajes de error",
+                  "type": "Information disclosure",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "score": "Medio (Impacto Bajo × Probabilidad Alta)",
+                  "description": "Un atacante prueba nombres en `POST /login`: la app responde «Invalid username» si no existe e «Invalid password» si existe (`app/routes/session.js:60-61`, usados en `app/routes/session.js:85` y `app/routes/session.js:94`) y así descubre cuentas válidas para la fuerza bruta de AM-02. El registro también avisa «User name already in use» (`app/routes/session.js:213`) y los errores no controlados muestran su mensaje al cliente (`app/views/error-template.html:11`).",
+                  "mitigation": "[Mitigar] Responder siempre con el mensaje genérico «Invalid username and/or password» (`app/routes/session.js:59`; el arreglo está comentado en `app/routes/session.js:86-87` y `app/routes/session.js:95-96`) y mostrar un error genérico con un identificador en lugar del mensaje interno. (ASVS V7.4.1 · Control: revisión manual / pentest)"
+                },
+                {
+                  "id": "f7fdeba9-e88d-5c11-9490-c2c1a643d849",
+                  "number": 17,
+                  "title": "AM-17 Credenciales y cookie de sesión viajan sin cifrar (HTTP)",
+                  "type": "Information disclosure",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "High",
+                  "score": "Alto (Impacto Alto × Probabilidad Media)",
+                  "description": "Un atacante en la misma red (Wi-Fi, un intermediario) captura el tráfico HTTP, lee `userName` y `password` del login y roba la cookie `connect.sid`, que no lleva `Secure`; también ve el SSN y los datos bancarios del perfil. El servidor solo escucha en HTTP (`server.js:144-147`), la variante HTTPS está comentada (`server.js:149-155`) y compose publica el 4000 sin TLS (`docker-compose.yml:10-11`).",
+                  "mitigation": "[Mitigar] Servir por HTTPS (Express con certificado válido o un proxy inverso), marcar la cookie `Secure` y enviar HSTS. Es una excepción de diseño: el enunciado prohíbe exponer la app, que solo corre en local; no se corrige en este proyecto. (ASVS V9.1.1 · Control: revisión manual)"
+                }
+              ],
+              "isTrustBoundary": false
+            },
+            "id": "7c6ff556-b91d-5e84-ac86-45f73665e25d",
+            "source": {
+              "cell": "e383ffd5-6306-5bad-aeee-32aae03f671d"
+            },
+            "target": {
+              "cell": "5ce6958a-7dc5-5202-a264-5ae201ab2d44"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": ""
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 14,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F02 Login de admin\nHTTP · urlencoded",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "args": {
+                    "keepGradient": true,
+                    "ensureLegibility": true
+                  }
+                }
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F02 Login de admin\nHTTP · urlencoded",
+              "description": "Mismo POST /login; si el usuario es admin redirige a /benefits (app/routes/session.js:117). Cruza TB1.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTP",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "b191623d-d342-53f3-ac60-1837e10e491b",
+            "source": {
+              "cell": "310d8a5d-1ecc-5f85-855f-089a12408567"
+            },
+            "target": {
+              "cell": "5ce6958a-7dc5-5202-a264-5ae201ab2d44"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "red",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": ""
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 15,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F03 Perfil, aportes,\nallocations, memos, /learn\nHTTP · formulario + cookie",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "args": {
+                    "keepGradient": true,
+                    "ensureLegibility": true
+                  }
+                }
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F03 Perfil, aportes,\nallocations, memos, /learn\nHTTP · formulario + cookie",
+              "description": "GET/POST a /profile, /contributions, /allocations/:userId, /memos y /learn con la cookie connect.sid (app/routes/index.js:47-73). El POST /profile lleva firstName, lastName, ssn, dob, address, bankAcc y bankRouting (app/routes/profile.js:42-50). La respuesta es HTML (vía Swig) o el 302 de /learn (app/routes/index.js:72). Cruza TB1.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTP",
+              "threats": [
+                {
+                  "id": "700162c7-9e34-5c56-99d9-e5eeda90faa5",
+                  "number": 7,
+                  "title": "AM-07 CSRF: acciones autenticadas desde otro sitio",
+                  "type": "Tampering",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "score": "Medio (Impacto Medio × Probabilidad Media)",
+                  "description": "Una página del atacante envía un formulario oculto a `POST /profile`, `/contributions`, `/memos` o `/benefits` mientras la víctima tiene sesión y cambia, por ejemplo, la cuenta bancaria de su perfil. No hay token anti-CSRF: `csurf` está comentado (`server.js:7`, `server.js:104-113`), los formularios llevan `_csrf` vacío (`app/views/profile.html:73`) y la cookie no define `SameSite` (`server.js:78-102`).",
+                  "mitigation": "[Mitigar] Activar `csurf` y enviar el token en cada formulario. En este proyecto solo se añade `SameSite=Lax` a la cookie (G8, H5), que impide enviarla en los POST entre sitios; el token anti-CSRF queda como excepción documentada y se prueba en el pentest. (ASVS V4.2.2, V3.4.3 · Control: revisión manual / pentest + DAST)"
+                },
+                {
+                  "id": "75019f21-fd21-5947-b312-4ae6aae213f7",
+                  "number": 8,
+                  "title": "AM-08 Faltan cabeceras de seguridad (clickjacking, nosniff, X-Powered-By)",
+                  "type": "Tampering",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "score": "Medio (Impacto Medio × Probabilidad Media)",
+                  "description": "Un sitio del atacante incrusta `/login` o `/profile` en un iframe transparente y engaña al usuario para que haga clic en la app (clickjacking). Las respuestas no traen `X-Frame-Options` ni CSP (`helmet.frameguard()` está comentado, `server.js:44-45`) ni `X-Content-Type-Options` (`server.js:63-64`), y delatan el framework con `X-Powered-By: Express` (`server.js:42`; observado en `GET /login`). Va en T porque el daño principal es el clickjacking, que hace que la víctima ejecute acciones que no pretende; `X-Powered-By` es divulgación (I) menor y se agrupa aquí porque se corrige con el mismo cambio de cabeceras.",
+                  "mitigation": "[Mitigar] `app.disable(\"x-powered-by\")` y un middleware con `X-Frame-Options: DENY` y `X-Content-Type-Options: nosniff` (G8, H5), sin `helmet`: la versión instalada, 2.3.0 (`package-lock.json:19317`), depende de `helmet-csp` 1.2.2 (`package-lock.json:19336`), afectado por GHSA-c3m8-x3cg-qm2c. La CSP queda en WARN porque las vistas tienen scripts inline. (ASVS V14.4.7, V14.4.4, V14.3.3 · Control: DAST)"
+                }
+              ],
+              "isTrustBoundary": false
+            },
+            "id": "e95503b3-40e3-5559-8e37-93fa0e8fa5d0",
+            "source": {
+              "cell": "e383ffd5-6306-5bad-aeee-32aae03f671d"
+            },
+            "target": {
+              "cell": "b200fc11-d2cd-545d-8f49-ec05549cc39c"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": ""
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 16,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F04 Beneficios\nHTTP · formulario + cookie",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "args": {
+                    "keepGradient": true,
+                    "ensureLegibility": true
+                  }
+                }
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F04 Beneficios\nHTTP · formulario + cookie",
+              "description": "GET/POST /benefits (app/routes/index.js:55-56); el POST lleva userId y benefitStartDate (app/routes/benefits.js:30-33). Solo exige isLoggedIn. Cruza TB1.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTP",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "26fb9250-4e3c-5c97-b4fb-9fd3209c3d47",
+            "source": {
+              "cell": "310d8a5d-1ecc-5f85-855f-089a12408567"
+            },
+            "target": {
+              "cell": "b200fc11-d2cd-545d-8f49-ec05549cc39c"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": ""
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 17,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F05 /research\nHTTP · query url+symbol ↔ HTML",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "args": {
+                    "keepGradient": true,
+                    "ensureLegibility": true
+                  }
+                }
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F05 /research\nHTTP · query url+symbol ↔ HTML",
+              "description": "GET /research?url=&symbol= (app/routes/research.js:14-15). La respuesta es el cuerpo del sitio externo escrito tal cual con Content-Type text/html (app/routes/research.js:18-27). Cruza TB1.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTP",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "9f44dd2a-8fb2-5746-9749-c9ee039e4e32",
+            "source": {
+              "cell": "e383ffd5-6306-5bad-aeee-32aae03f671d"
+            },
+            "target": {
+              "cell": "56a746b3-a531-511f-99ee-423aac20dfdb"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": ""
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 18,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F06 El navegador sigue el 302 de /learn\nHTTPS solo en el enlace del menú",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "args": {
+                    "keepGradient": true,
+                    "ensureLegibility": true
+                  }
+                }
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F06 El navegador sigue el 302 de /learn\nHTTPS solo en el enlace del menú",
+              "description": "La app solo emite el 302 con Location=req.query.url (app/routes/index.js:70-73, parte de la respuesta de F03); el servidor no contacta a Khan Academy, lo hace el navegador. El destino lo controla el cliente (open redirect, AM-03): HTTPS solo vale para el enlace legítimo del menú, que apunta a Khan Academy (app/views/layout.html:62); con otra URL el navegador va adonde diga el enlace. No pasa por el contenedor web ni cruza ningún límite: Khan Academy queda fuera de las cajas del diagrama.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS solo en el enlace del menú",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "0f8610a0-28e4-551c-b7e9-326cfa5ecf9d",
+            "source": {
+              "cell": "e383ffd5-6306-5bad-aeee-32aae03f671d"
+            },
+            "target": {
+              "cell": "ade2cd87-aec2-52a8-ada3-a815f30e258c"
+            },
+            "vertices": [
+              {
+                "x": 100,
+                "y": 775
+              },
+              {
+                "x": 1050,
+                "y": 775
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": ""
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 19,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F07 Contexto ↔ HTML\nen proceso",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "args": {
+                    "keepGradient": true,
+                    "ensureLegibility": true
+                  }
+                }
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F07 Contexto ↔ HTML\nen proceso",
+              "description": "res.render('login' | 'signup' | 'dashboard', contexto) (app/routes/session.js:45-50, :82-89, :126-135, :239-242, :269-272); Swig devuelve el HTML que la ruta envía al cliente.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "En proceso",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "07305f19-abd7-54b5-939d-be7e048352fb",
+            "source": {
+              "cell": "5ce6958a-7dc5-5202-a264-5ae201ab2d44"
+            },
+            "target": {
+              "cell": "9a74d433-eb0f-55d7-b036-abef6ef6e83f"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": ""
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 20,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F08 Contexto ↔ HTML\nen proceso",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "args": {
+                    "keepGradient": true,
+                    "ensureLegibility": true
+                  }
+                }
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F08 Contexto ↔ HTML\nen proceso",
+              "description": "res.render('profile' | 'contributions' | 'allocations' | 'benefits' | 'memos', datos del DAO) (p. ej. app/routes/profile.js:33-36, app/routes/memos.js:27-31).",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "En proceso",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "ca759a65-acb7-5351-9791-a9367e094657",
+            "source": {
+              "cell": "b200fc11-d2cd-545d-8f49-ec05549cc39c"
+            },
+            "target": {
+              "cell": "9a74d433-eb0f-55d7-b036-abef6ef6e83f"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": ""
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 21,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F09 req.session\nen memoria",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "args": {
+                    "keepGradient": true,
+                    "ensureLegibility": true
+                  }
+                }
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F09 req.session\nen memoria",
+              "description": "Lectura y escritura de req.session.userId (app/routes/session.js:37,116), regenerate (app/routes/session.js:234) y destroy (app/routes/session.js:122).",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "En proceso",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "fe37ba8b-8f32-56fe-844c-77d9323d720c",
+            "source": {
+              "cell": "5ce6958a-7dc5-5202-a264-5ae201ab2d44"
+            },
+            "target": {
+              "cell": "8b1870a2-85ed-5cdb-8ade-3028283bb724"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": ""
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 22,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F10 isLoggedIn / isAdmin\nen proceso",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "args": {
+                    "keepGradient": true,
+                    "ensureLegibility": true
+                  }
+                }
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F10 isLoggedIn / isAdmin\nen proceso",
+              "description": "Middlewares encadenados en las rutas (app/routes/index.js:44-76). isAdmin se define (app/routes/session.js:25-34) pero ninguna ruta lo usa; el arreglo está comentado en app/routes/index.js:57-60.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "En proceso",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "468aa0df-10d4-5724-b6fd-639f57392422",
+            "source": {
+              "cell": "5ce6958a-7dc5-5202-a264-5ae201ab2d44"
+            },
+            "target": {
+              "cell": "b200fc11-d2cd-545d-8f49-ec05549cc39c"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": ""
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 23,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F11 users, counters,\nallocations\nMongoDB · TCP 27017",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "args": {
+                    "keepGradient": true,
+                    "ensureLegibility": true
+                  }
+                }
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F11 users, counters,\nallocations\nMongoDB · TCP 27017",
+              "description": "findOne e insert en users (app/data/user-dao.js:17-47, :91-93, :98-100), findAndModify en counters (app/data/user-dao.js:110-119) y upsert en allocations (app/routes/session.js:20; app/data/allocations-dao.js:29-33). Sin TLS ni credenciales (MONGODB_URI: docker-compose.yml:8). Cruza TB2.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "MongoDB (TCP 27017)",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "8b580c72-6c14-5d95-b5e6-c1d090d17add",
+            "source": {
+              "cell": "5ce6958a-7dc5-5202-a264-5ae201ab2d44"
+            },
+            "target": {
+              "cell": "d78e1f66-360c-516c-b9fd-91c25954266a"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "red",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": ""
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 24,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F12 perfil, aportes,\nallocations, memos, beneficios\nMongoDB · TCP 27017",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "args": {
+                    "keepGradient": true,
+                    "ensureLegibility": true
+                  }
+                }
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F12 perfil, aportes,\nallocations, memos, beneficios\nMongoDB · TCP 27017",
+              "description": "Lecturas y escrituras en users (app/data/profile-dao.js:78-82, :94-110; app/data/benefits-dao.js:16-30), contributions (app/data/contributions-dao.js:28-34, :57-82), allocations (app/data/allocations-dao.js:86) y memos (app/data/memos-dao.js:23, :28-30). Sin TLS ni credenciales (docker-compose.yml:8). Cruza TB2.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "MongoDB (TCP 27017)",
+              "threats": [
+                {
+                  "id": "0b4e6ee1-f6a8-5667-9105-540b85dd99f1",
+                  "number": 5,
+                  "title": "AM-05 Inyección NoSQL/SSJS con $where en allocations",
+                  "type": "Tampering",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "High",
+                  "score": "Crítico (Impacto Alto × Probabilidad Alta)",
+                  "description": "Un usuario autenticado envía `threshold=1'; return 1 == '1` a `GET /allocations/2` y recibe las allocations de todos, o `threshold=0';while(true){}'` y la consulta no termina (los dos ejemplos del comentario de `app/data/allocations-dao.js:67-68`). El `threshold` se interpola en un `$where` que MongoDB ejecuta como JavaScript (`app/data/allocations-dao.js:77-79`); el arreglo con `parseInt` está comentado (`app/data/allocations-dao.js:63-76`).",
+                  "mitigation": "[Mitigar] Validar el umbral con `toThreshold()` (entero de 0 a 99) y consultar con `{userId, stocks: {$gt: n}}`, sin `$where` (G10, H6). La corrección añade al pipeline pruebas de propiedades de `toThreshold()`; la regla propia `nodegoat-mongo-where-interpolation` sigue como control. (ASVS V5.3.4 · Control: SAST)"
+                }
+              ],
+              "isTrustBoundary": false
+            },
+            "id": "c19b97d5-9698-583b-ad4b-60b55ac250e2",
+            "source": {
+              "cell": "b200fc11-d2cd-545d-8f49-ec05549cc39c"
+            },
+            "target": {
+              "cell": "d78e1f66-360c-516c-b9fd-91c25954266a"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "red",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": ""
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 25,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F13 GET url+symbol ↔ cuerpo\nHTTP/HTTPS · needle",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "args": {
+                    "keepGradient": true,
+                    "ensureLegibility": true
+                  }
+                }
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F13 GET url+symbol ↔ cuerpo\nHTTP/HTTPS · needle",
+              "description": "needle.get(req.query.url + req.query.symbol) (app/routes/research.js:15-16). El destino por defecto es https://finance.yahoo.com/quote/ (app/views/research.html:17) pero lo decide el cliente; no hay lista de destinos permitidos. Cruza TB3.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTP/HTTPS",
+              "threats": [
+                {
+                  "id": "109bdd4f-7568-59e1-80e3-5ef1f60d8655",
+                  "number": 14,
+                  "title": "AM-14 SSRF en el research proxy",
+                  "type": "Information disclosure",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "High",
+                  "score": "Crítico (Impacto Alto × Probabilidad Alta)",
+                  "description": "Un usuario autenticado abre `/research?url=http://mongo:27017/&symbol=x` (o un host de la red interna) y el servidor hace la petición y devuelve el cuerpo sin filtrar (`app/routes/research.js:15-27`). La URL base viaja en un campo oculto que controla el cliente (`app/views/research.html:17`) y no hay lista de destinos. Con una URL propia, el HTML del atacante se sirve como `text/html` desde el origen de la app.",
+                  "mitigation": "[Mitigar] Fijar el destino en el servidor (la URL base no debe venir del cliente), validarlo contra una lista de permitidos como `finance.yahoo.com`, bloquear IP privadas y de loopback y no reenviar el cuerpo como HTML. No se corrige en este proyecto: queda como excepción documentada y como caso del pentest. (ASVS V12.6.1 · Control: SAST + pentest)"
+                }
+              ],
+              "isTrustBoundary": false
+            },
+            "id": "8b0231d4-37c4-58cd-843e-4c30538c5228",
+            "source": {
+              "cell": "56a746b3-a531-511f-99ee-423aac20dfdb"
+            },
+            "target": {
+              "cell": "1a30e3ff-0ff7-5484-a88c-913eda5f52db"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": ""
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 26,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F14 Contexto ↔ HTML\nen proceso",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "args": {
+                    "keepGradient": true,
+                    "ensureLegibility": true
+                  }
+                }
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F14 Contexto ↔ HTML\nen proceso",
+              "description": "Sin symbol en la query, el research proxy renderiza el formulario: res.render('research', contexto) (app/routes/research.js:31-33); Swig devuelve el HTML que la ruta envía al cliente.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "En proceso",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "d4368027-c45b-5a57-9c43-3b1ff2e1d014",
+            "source": {
+              "cell": "56a746b3-a531-511f-99ee-423aac20dfdb"
+            },
+            "target": {
+              "cell": "9a74d433-eb0f-55d7-b036-abef6ef6e83f"
+            },
+            "vertices": []
+          }
+        ]
+      }
+    ],
+    "diagramTop": 2,
+    "reviewer": "",
+    "threatTop": 21
+  }
+}
