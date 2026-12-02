@@ -11,7 +11,7 @@ Claves válidas para `elem` (nivel 1 del DFD; dfd.py rechaza cualquier otra):
   Actores   EMP Empleado · ADM Administrador · EXT Sitio externo (research/needle) · KHA Khan Academy
   Procesos  SES Sesión y autenticación · BIZ Módulos de negocio · RES Research proxy · SWG Motor Swig
   Almacenes DB MongoDB · MEM MemoryStore de sesiones
-  Flujos    F01 … F13 (tabla de flujos en security/diseño/diseño.md)
+  Flujos    F01 … F14 (tabla de flujos en security/diseño/diseño.md)
 """
 
 TITULO = "NodeGoat – Modelo de amenazas"
@@ -87,7 +87,9 @@ AMENAZAS = [
                    "frene: no hay límite de intentos ni bloqueo (`app/routes/session.js:53-119`) ni una "
                    "librería de límite de tasa (`package.json:7-23`). Las contraseñas semilla están publicadas "
                    "(`README.md:22-23`), se resiembran en cada arranque (`artifacts/db-reset.js:12-37`) y la "
-                   "política acepta cualquier texto de 1 a 20 caracteres (`app/routes/session.js:144`).",
+                   "política acepta cualquier texto de 1 a 20 caracteres (`app/routes/session.js:144`). Se "
+                   "modela sobre el flujo F01 porque el ataque son las credenciales que viajan por él: SES las "
+                   "recibe igual sin importar quién o cuántas veces las envíe.",
          impacto="Alto", prob="Alta", respuesta="Mitigar",
          mitigacion="Limitar los intentos fallidos por cuenta y por IP (retardo creciente o bloqueo "
                     "temporal), rechazar contraseñas débiles o filtradas, cambiar las contraseñas semilla en "
@@ -119,8 +121,8 @@ AMENAZAS = [
                    "a MongoDB sin credenciales (`docker-compose.yml:8`) o terminar el proceso.",
          impacto="Alto", prob="Alta", respuesta="Mitigar",
          mitigacion="No evaluar la entrada: convertirla con `toPercent()`, que solo acepta `^\\d{1,2}$` "
-                    "(G5, H2). Mantener en el pipeline la regla propia `nodegoat-eval-request` y las "
-                    "pruebas de propiedades de `toPercent()`.",
+                    "(G5, H2). La corrección añade al pipeline pruebas de propiedades de `toPercent()`; la "
+                    "regla propia `nodegoat-eval-request` sigue como control.",
          estado="Open", asvs=["V5.2.4"], control="SAST",
          hallazgo="H2", traza="corregida en G5",
          verifica="`sast`: `p/default` y regla propia `nodegoat-eval-request` (esperado) y pruebas de "
@@ -135,8 +137,9 @@ AMENAZAS = [
                    "(`app/data/allocations-dao.js:63-76`).",
          impacto="Alto", prob="Alta", respuesta="Mitigar",
          mitigacion="Validar el umbral con `toThreshold()` (entero de 0 a 99) y consultar con "
-                    "`{userId, stocks: {$gt: n}}`, sin `$where` (G10, H6). Mantener la regla propia "
-                    "`nodegoat-mongo-where-interpolation` y las pruebas de propiedades de `toThreshold()`.",
+                    "`{userId, stocks: {$gt: n}}`, sin `$where` (G10, H6). La corrección añade al pipeline "
+                    "pruebas de propiedades de `toThreshold()`; la regla propia "
+                    "`nodegoat-mongo-where-interpolation` sigue como control.",
          estado="Open", asvs=["V5.3.4"], control="SAST",
          hallazgo="H6", traza="corregida en G10",
          verifica="`sast`: regla propia `nodegoat-mongo-where-interpolation` (esperado) y pruebas de "
@@ -165,14 +168,16 @@ AMENAZAS = [
                    "bancaria de su perfil. No hay token anti-CSRF: `csurf` está comentado (`server.js:7`, "
                    "`server.js:104-113`), los formularios llevan `_csrf` vacío (`app/views/profile.html:73`) "
                    "y la cookie no define `SameSite` (`server.js:78-102`).",
-         impacto="Medio", prob="Alta", respuesta="Mitigar",
+         impacto="Medio", prob="Media", respuesta="Mitigar",
          mitigacion="Activar `csurf` y enviar el token en cada formulario. En este proyecto solo se añade "
                     "`SameSite=Lax` a la cookie (G8, H5), que impide enviarla en los POST entre sitios; el "
                     "token anti-CSRF queda como excepción documentada y se prueba en el pentest.",
-         estado="Open", asvs=["V4.2.2", "V3.4.3"], control="DAST",
+         estado="Open", asvs=["V4.2.2", "V3.4.3"], control="revisión manual / pentest + DAST",
          hallazgo="H5 (parcial)", traza="línea base",
-         verifica="`dast`: ZAP baseline, ausencia de token anti-CSRF (entra como WARN; esperado) y cookie "
-                  "sin SameSite (regla 10054; esperado)",
+         verifica="Revisión manual / pentest para el token anti-CSRF (V4.2.2): la regla 10202 de ZAP no lo "
+                  "detecta porque los formularios llevan un campo `_csrf`, aunque vacío "
+                  "(`app/views/profile.html:73`); `dast`: ZAP baseline, cookie sin SameSite (regla 10054; "
+                  "esperado) (V3.4.3)",
          nota="G8 añade `SameSite=Lax`; el token anti-CSRF sigue ausente"),
     dict(id="AM-08", elem="F03", stride="Tampering",
          titulo="Faltan cabeceras de seguridad (clickjacking, nosniff, X-Powered-By)",
@@ -180,11 +185,16 @@ AMENAZAS = [
                    "al usuario para que haga clic en la app (clickjacking). Las respuestas no traen "
                    "`X-Frame-Options` ni CSP (`helmet.frameguard()` está comentado, `server.js:44-45`) ni "
                    "`X-Content-Type-Options` (`server.js:63-64`), y delatan el framework con "
-                   "`X-Powered-By: Express` (`server.js:42`; observado en `GET /login`).",
+                   "`X-Powered-By: Express` (`server.js:42`; observado en `GET /login`). Va en T porque el "
+                   "daño principal es el clickjacking, que hace que la víctima ejecute acciones que no "
+                   "pretende; `X-Powered-By` es divulgación (I) menor y se agrupa aquí porque se corrige con "
+                   "el mismo cambio de cabeceras.",
          impacto="Medio", prob="Media", respuesta="Mitigar",
          mitigacion="`app.disable(\"x-powered-by\")` y un middleware con `X-Frame-Options: DENY` y "
-                    "`X-Content-Type-Options: nosniff` (G8, H5), sin `helmet`, cuya versión instalada es "
-                    "vulnerable. La CSP queda en WARN porque las vistas tienen scripts inline.",
+                    "`X-Content-Type-Options: nosniff` (G8, H5), sin `helmet`: la versión instalada, 2.3.0 "
+                    "(`package-lock.json:19317`), depende de `helmet-csp` 1.2.2 (`package-lock.json:19336`), "
+                    "afectado por GHSA-c3m8-x3cg-qm2c. La CSP queda en WARN porque las vistas tienen scripts "
+                    "inline.",
          estado="Open", asvs=["V14.4.7", "V14.4.4", "V14.3.3"], control="DAST",
          hallazgo="H5", traza="corregida en G8",
          verifica="`dast`: ZAP baseline, reglas 10020, 10021 y 10037 (esperado; pasan a FAIL en G8)",
@@ -258,9 +268,11 @@ AMENAZAS = [
                    "bancarias sin cifrar (`app/data/profile-dao.js:53-65`). El hash y el cifrado existen, "
                    "pero comentados (`app/data/user-dao.js:26-30`, `app/data/profile-dao.js:15-40`).",
          impacto="Alto", prob="Media", respuesta="Mitigar",
-         mitigacion="Guardar las contraseñas con `bcrypt` (el paquete ya está declarado, "
-                    "`package.json:8`) y cifrar `ssn`, `dob` y las cuentas con una llave fuera del "
-                    "repositorio. No se corrige en este proyecto: queda como excepción documentada (app de "
+         mitigacion="Guardar las contraseñas con una función de hash de contraseña mantenida (`bcrypt` o "
+                    "argon2). No sirve el paquete declarado, `bcrypt-nodejs@0.0.3` (`package.json:8`): está "
+                    "abandonado y, aunque se importa (`app/data/user-dao.js:1`), solo se llama desde código "
+                    "comentado (`app/data/user-dao.js:26-30`). Cifrar "
+                    "`ssn`, `dob` y las cuentas con una llave fuera del repositorio. No se corrige en este proyecto: queda como excepción documentada (app de "
                     "entrenamiento sin datos reales) y como caso del pentest.",
          estado="Open", asvs=["V2.4.1", "V6.1.1"], control="revisión manual / pentest",
          hallazgo="", traza="línea base",
@@ -272,7 +284,7 @@ AMENAZAS = [
                    "(`app/routes/research.js:15-27`). La URL base viaja en un campo oculto que controla el "
                    "cliente (`app/views/research.html:17`) y no hay lista de destinos. Con una URL propia, el "
                    "HTML del atacante se sirve como `text/html` desde el origen de la app.",
-         impacto="Alto", prob="Media", respuesta="Mitigar",
+         impacto="Alto", prob="Alta", respuesta="Mitigar",
          mitigacion="Fijar el destino en el servidor (la URL base no debe venir del cliente), validarlo "
                     "contra una lista de permitidos como `finance.yahoo.com`, bloquear IP privadas y de "
                     "loopback y no reenviar el cuerpo como HTML. No se corrige en este proyecto: queda como "
@@ -287,7 +299,11 @@ AMENAZAS = [
                    "(`config/env/all.js:8-9`), la clave de la API de ZAP (`config/env/development.js:6`, "
                    "`config/env/test.js:6`) y la llave privada RSA (`artifacts/cert/server.key:1`). El "
                    "`Dockerfile` la copia a la imagen (`Dockerfile:13`) porque `.dockerignore` no la excluye "
-                   "(`.dockerignore:1-6`). `cookieSecret` firma las cookies de sesión (`server.js:82`).",
+                   "(`.dockerignore:1-6`). Leerlos lo puede hacer cualquiera, pero aprovecharlos necesita otra "
+                   "condición: `cookieSecret` firma las cookies de sesión (`server.js:82`), pero hace falta "
+                   "conocer el ID de una sesión válida; `cryptoKey` solo la usa el cifrado comentado "
+                   "(`app/data/profile-dao.js:15-40`) y la llave es de un HTTPS que también está comentado "
+                   "(`server.js:18-28`).",
          impacto="Medio", prob="Media", respuesta="Mitigar",
          mitigacion="Leer `COOKIE_SECRET` y `CRYPTO_KEY` del entorno, con un valor aleatorio por proceso si "
                     "faltan; quitar `zapApiKey` del código y borrar `artifacts/cert/` (G6, H3); mantener el "
@@ -336,9 +352,9 @@ AMENAZAS = [
                    "`artifacts/db-reset.js:79-81`).",
          impacto="Alto", prob="Alta", respuesta="Mitigar",
          mitigacion="Eliminar las dos vías de ejecución de código: `toPercent()` en G5 (H2) y "
-                    "`toThreshold()` con `$gt` en G10 (H6). Mantener las reglas propias "
-                    "`nodegoat-eval-request` y `nodegoat-mongo-where-interpolation` y las pruebas de propiedades "
-                    "en el pipeline.",
+                    "`toThreshold()` con `$gt` en G10 (H6). Cada corrección añade al pipeline las pruebas de "
+                    "propiedades de su función; las reglas propias `nodegoat-eval-request` y "
+                    "`nodegoat-mongo-where-interpolation` siguen como control.",
          estado="Open", asvs=["V5.2.4", "V5.3.4"], control="SAST",
          hallazgo="H2, H6", traza="corregida en G5 y G10",
          verifica="`sast`: `nodegoat-eval-request` y `nodegoat-mongo-where-interpolation` (esperado) y "
@@ -350,9 +366,10 @@ AMENAZAS = [
                    "`benefitStartDate`: las rutas solo exigen `isLoggedIn` (`app/routes/index.js:55-56`). "
                    "`isAdmin` existe (`app/routes/session.js:25-34`) pero ninguna ruta lo usa (el arreglo "
                    "está comentado en `app/routes/index.js:57-60`) y solo se oculta el menú "
-                   "(`app/views/layout.html:48-50`). Así ve a los empleados y cambia sus fechas de beneficio "
-                   "(`app/data/benefits-dao.js:23-30`).",
-         impacto="Medio", prob="Alta", respuesta="Mitigar",
+                   "(`app/views/layout.html:48-50`). Así ve a los empleados (`app/data/benefits-dao.js:16-20`) "
+                   "y cambia sus fechas de beneficio (`app/data/benefits-dao.js:23-30`): lee y modifica "
+                   "datos de todos los usuarios, no solo los propios.",
+         impacto="Alto", prob="Alta", respuesta="Mitigar",
          mitigacion="Encadenar `isAdmin` después de `isLoggedIn` en las dos rutas, como indica el código "
                     "comentado. No se corrige en este proyecto: queda como excepción documentada y como caso "
                     "del pentest.",
@@ -365,7 +382,9 @@ AMENAZAS = [
                    "imagen `node:12-alpine` (Node 12 sin soporte desde 2022, sin digest: `Dockerfile:1`, "
                    "`Dockerfile:7`) no recibe parches y trae `npm` y `yarn` para instalar herramientas. "
                    "`COPY` copia todo el contexto, incluida la llave privada (`Dockerfile:13`), y no hay "
-                   "`HEALTHCHECK`. El `USER node` (`Dockerfile:17`) limita el daño.",
+                   "`HEALTHCHECK`. El `USER node` (`Dockerfile:17`) limita el daño. La amenaza es del "
+                   "contenedor web, pero en Threat Dragon una caja de límite no admite amenazas: se cuelga de "
+                   "SES, uno de los procesos que corren en él.",
          impacto="Medio", prob="Media", respuesta="Mitigar",
          mitigacion="`node:22-alpine` fijada por digest, `npm ci --omit=dev --ignore-scripts`, sin `npm`, "
                     "`npx` ni `yarn` en runtime, código de solo lectura, `HEALTHCHECK`, `cap_drop: ALL` y "
@@ -378,19 +397,27 @@ AMENAZAS = [
     dict(id="AM-21", elem="SWG", stride="Elevation of privilege",
          titulo="Dependencias de runtime con vulnerabilidades críticas conocidas",
          escenario="`npm audit` sobre `package-lock.json` (2026-12-02) da 52 vulnerabilidades de runtime, 17 "
-                   "críticas y 25 altas. Un atacante apunta a las alcanzables: `marked@0.3.5` "
-                   "(`package.json:17`) o `bson`, crítico (GHSA-v8w9-2789-6hhr), a través del body parser "
-                   "JSON activo (`server.js:71`). `forever` (`package.json:15`) arrastra una cadena crítica "
-                   "(minimist, nconf) pero solo lo usa `Procfile:1`: no es alcanzable por HTTP.",
+                   "críticas y 25 altas. De las críticas, la de camino más directo desde HTTP es `bson` 1.0.9 "
+                   "(`package-lock.json:16078`), que trae el driver `mongodb` (`package.json:18`). Su aviso "
+                   "(GHSA-v8w9-2789-6hhr, CVE-2020-7610, CWE-502) dice que las versiones anteriores a 1.1.4 "
+                   "ignoran un `_bsontype` desconocido y serializan el objeto como documento y no como el tipo "
+                   "BSON previsto; el body parser JSON (`server.js:71`) deja que cualquier cliente envíe esos "
+                   "objetos. Va en E por el peor caso que declara el aviso (CVSS 9.8: por red, sin privilegios "
+                   "y con impacto alto en confidencialidad, integridad y disponibilidad), es decir, que un "
+                   "cliente sin privilegios lea o cambie datos que la app no le concede. El aviso no documenta "
+                   "una escalada concreta: el impacto Alto es ese peor caso, no algo demostrado. `marked` se "
+                   "trata en AM-06. `forever` (`package.json:15`) arrastra una cadena crítica (minimist, "
+                   "nconf) pero solo lo usa `Procfile:1`: no es alcanzable por HTTP.",
          impacto="Alto", prob="Media", respuesta="Mitigar",
          mitigacion="Quitar `forever` y cambiar el `Procfile` a `node server.js` (G7, H4); actualizar dentro "
-                    "de semver `marked` y las demás dependencias de runtime con `npm audit fix --omit=dev` "
-                    "(G12, H8). `swig` no tiene corrección y se declara `not_affected` en el VEX; `bson` y "
-                    "`mongodb@2` quedan como excepción documentada, con plan de migrar el driver.",
+                    "de semver las dependencias de runtime con `npm audit fix --omit=dev` (G12, H8; `marked` "
+                    "se detalla en AM-06). `swig` no tiene corrección y se declara `not_affected` en el VEX; "
+                    "`bson` y `mongodb@2` quedan como excepción documentada, con plan de migrar el driver.",
          estado="Open", asvs=["V14.2.1"], control="SCA",
          hallazgo="H4, H8", traza="corregida en G7 y G12",
-         verifica="`sca`: Grype con `--fail-on critical --only-fixed`, Grant y Dependabot; `iac`: Trivy "
-                  "sobre la imagen",
+         verifica="`sca`: gate de Grype (`--fail-on critical --only-fixed`) sobre el SBOM de las dependencias "
+                  "npm, y Dependabot (PR semanales de npm); `iac`: el reporte completo de Trivy sobre la imagen "
+                  "también lista las librerías npm, pero su gate solo cubre paquetes del SO (`--pkg-types os`)",
          nota="Residual: `swig` (VEX) y `bson`/`mongodb@2` (plan: migrar el driver) quedan en la línea base"),
 ]
 

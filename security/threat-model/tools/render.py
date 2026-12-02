@@ -232,7 +232,7 @@ def arquitectura():
     comps = [
         (190, 70, "server.js · Express 4.16.4\nbody-parser (JSON + urlencoded)\nexpress-session 1.15.6 · MemoryStore"),
         (275, 54, "app/routes · session, profile, contributions,\nbenefits, allocations, memos, research, tutorial"),
-        (344, 54, "app/data · DAO sobre el driver mongodb 2.2.36\n(users, allocations, contributions, memos)"),
+        (344, 54, "app/data · DAO sobre el driver mongodb 2.2.36\n(users, allocations, contributions, memos, counters)"),
         (413, 54, "Swig 1.4.2 + app/views (HTML)\nautoescape desactivado"),
         (482, 40, "app/assets · estáticos (Bootstrap, jQuery)"),
         (537, 54, "config/ · sin NODE_ENV → development\n(all.js, development.js)"),
@@ -262,7 +262,7 @@ def arquitectura():
     arrow([(640, 302), (1045, 302), (1045, 230)])
     tag(830, 302, "needle GET url+symbol\nHTTP/HTTPS (research)")
     arrow([(120, 430), (120, 690), (1045, 690), (1045, 590)])
-    tag(580, 690, "302 de /learn: lo sigue el navegador (HTTPS)")
+    tag(580, 690, "302 de /learn: lo sigue el navegador (HTTPS solo en el enlace del menú)")
     o.append("</svg>")
     return "\n".join(o)
 

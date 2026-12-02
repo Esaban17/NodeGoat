@@ -35,7 +35,7 @@
 <text x="712.5" y="216.4" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">HTTP/HTTPS · needle</text>
 <rect x="399.4" y="523.1" width="241.2" height="33.8" rx="3" fill="#fff" fill-opacity="0.94" stroke="#ccc" stroke-width="0.6"/>
 <text x="520.0" y="532.8" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">G04 El navegador sigue el 302 de /learn</text>
-<text x="520.0" y="547.2" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">HTTPS</text>
+<text x="520.0" y="547.2" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">HTTPS solo en el enlace del menú</text>
 <g transform="translate(840,230)">
 <text x="0" y="0" font-size="11" font-weight="bold" fill="#111">Leyenda</text>
 <rect x="0" y="10" width="26" height="14" fill="#fff" stroke="#333" stroke-width="1.5"/>

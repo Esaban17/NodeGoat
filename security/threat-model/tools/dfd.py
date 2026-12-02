@@ -54,10 +54,12 @@ L0_FLOWS = [
          desc="needle.get(req.query.url + req.query.symbol) y el cuerpo se devuelve sin filtrar "
               "(app/routes/research.js:15-27).",
          verts=[]),
-    dict(k="G04", src="EMP", dst="KHA", bidir=False, proto="HTTPS", enc=True, pub=True,
-         name="G04 El navegador sigue el 302 de /learn\nHTTPS",
+    dict(k="G04", src="EMP", dst="KHA", bidir=False, proto="HTTPS solo en el enlace del menú", enc=False, pub=True,
+         name="G04 El navegador sigue el 302 de /learn\nHTTPS solo en el enlace del menú",
          desc="La app solo responde 302 con Location=req.query.url (app/routes/index.js:70-73); "
-              "el servidor no contacta a Khan Academy, lo hace el navegador.",
+              "el servidor no contacta a Khan Academy, lo hace el navegador. El destino lo controla quien arma "
+              "la URL (open redirect, AM-03): HTTPS solo está garantizado para el enlace del menú "
+              "(app/views/layout.html:62).",
          verts=[(115, 540), (925, 540)]),
 ]
 
@@ -73,18 +75,19 @@ L1_NODES = [
     ("MEM", "store", "MemoryStore\nde sesiones", 655, 50, 180, 60),
     ("DB", "store", "MongoDB\n(users, allocations,\ncontributions, memos,\ncounters)", 940, 200, 220, 100),
     ("EXT", "actor", "Sitio externo\n(research / needle)", 940, 575, 220, 64),
-    ("KHA", "actor", "Khan Academy\n(/learn)", 940, 655, 220, 52),
+    ("KHA", "actor", "Khan Academy\n(/learn)", 940, 690, 220, 52),
 ]
 L1_BOUNDS = [
     # clave, nombre, x, y, w, h
     ("B_CLI", "TB1 · " + TB_NOMBRES["TB1"], 10, 50, 190, 600),
     ("B_WEB", "Contenedor web · Node.js + Express (:4000)", 350, 20, 500, 650),
     ("B_MDB", "TB2 · " + TB_NOMBRES["TB2"], 910, 130, 280, 220),
-    ("B_EXT", "TB3 · " + TB_NOMBRES["TB3"], 910, 525, 280, 200),
+    ("B_EXT", "TB3 · " + TB_NOMBRES["TB3"], 910, 525, 280, 135),
 ]
-# Zona de cada nodo (clave de L1_BOUNDS) y límite de confianza que cruza cada par de zonas.
+# Zona de cada nodo (clave de L1_BOUNDS) y límite de confianza que cruza cada par de zonas. Khan Academy
+# queda fuera de toda caja ("INTERNET"): solo la contacta el navegador, así que no cruza ningún límite.
 ZONA = {"EMP": "B_CLI", "ADM": "B_CLI", "SES": "B_WEB", "BIZ": "B_WEB", "RES": "B_WEB", "SWG": "B_WEB",
-        "MEM": "B_WEB", "DB": "B_MDB", "EXT": "B_EXT", "KHA": "B_EXT"}
+        "MEM": "B_WEB", "DB": "B_MDB", "EXT": "B_EXT", "KHA": "INTERNET"}
 TB_DE_PAR = {frozenset(("B_CLI", "B_WEB")): "TB1", frozenset(("B_WEB", "B_MDB")): "TB2",
              frozenset(("B_WEB", "B_EXT")): "TB3"}
 
@@ -117,12 +120,16 @@ L1_FLOWS = [
          desc="GET /research?url=&symbol= (app/routes/research.js:14-15). La respuesta es el cuerpo del sitio "
               "externo escrito tal cual con Content-Type text/html (app/routes/research.js:18-27). Cruza TB1.",
          verts=[], lab=(300, 483)),
-    dict(k="F06", src="EMP", dst="KHA", bidir=False, proto="HTTPS", enc=True, pub=True, tb=None,
-         name="F06 El navegador sigue el 302 de /learn\nHTTPS",
+    dict(k="F06", src="EMP", dst="KHA", bidir=False, proto="HTTPS solo en el enlace del menú", enc=False, pub=True,
+         tb=None,
+         name="F06 El navegador sigue el 302 de /learn\nHTTPS solo en el enlace del menú",
          desc="La app solo emite el 302 con Location=req.query.url (app/routes/index.js:70-73, parte de la "
-              "respuesta de F03); el servidor no contacta a Khan Academy, lo hace el navegador. El destino del "
-              "enlace del menú es Khan Academy (app/views/layout.html:62). No pasa por el contenedor web.",
-         verts=[(100, 760), (1050, 760)], lab=(575, 760)),
+              "respuesta de F03); el servidor no contacta a Khan Academy, lo hace el navegador. El destino lo "
+              "controla el cliente (open redirect, AM-03): HTTPS solo vale para el enlace legítimo del menú, "
+              "que apunta a Khan Academy (app/views/layout.html:62); con otra URL el navegador va adonde diga "
+              "el enlace. No pasa por el contenedor web ni cruza ningún límite: Khan Academy queda fuera de "
+              "las cajas del diagrama.",
+         verts=[(100, 775), (1050, 775)], lab=(575, 775)),
     dict(k="F07", src="SES", dst="SWG", bidir=True, proto="En proceso", enc=False, pub=False, tb=None,
          name="F07 Contexto ↔ HTML\nen proceso",
          desc="res.render('login' | 'signup' | 'dashboard', contexto) (app/routes/session.js:45-50, :82-89, "
@@ -161,6 +168,11 @@ L1_FLOWS = [
               "es https://finance.yahoo.com/quote/ (app/views/research.html:17) pero lo decide el cliente; "
               "no hay lista de destinos permitidos. Cruza TB3.",
          verts=[], lab=(760, 598)),
+    dict(k="F14", src="RES", dst="SWG", bidir=True, proto="En proceso", enc=False, pub=False, tb=None,
+         name="F14 Contexto ↔ HTML\nen proceso",
+         desc="Sin symbol en la query, el research proxy renderiza el formulario: res.render('research', "
+              "contexto) (app/routes/research.js:31-33); Swig devuelve el HTML que la ruta envía al cliente.",
+         verts=[], lab=(615, 455)),
 ]
 
 # Posición de las etiquetas solo para el render SVG (Threat Dragon ubica las suyas a mitad del flujo)
@@ -186,7 +198,8 @@ DESCRIPCIONES = {
     "EXT": "Destino de las peticiones del research proxy. Por defecto https://finance.yahoo.com/quote/ "
            "(app/views/research.html:17); el cliente puede cambiar la URL (app/routes/research.js:15).",
     "KHA": "Destino del enlace Learning Resources (app/views/layout.html:62). La app solo responde 302 "
-           "(app/routes/index.js:70-73); quien conecta es el navegador.",
+           "(app/routes/index.js:70-73); quien conecta es el navegador, por eso queda fuera de las cajas de "
+           "confianza. El destino real del 302 lo elige el cliente (open redirect).",
     "SES": "express-session (server.js:78-102) y app/routes/session.js: login (:53-119), signup (:189-254), "
            "logout (:121-123) y los middlewares isLoggedIn (:36-42) e isAdmin (:25-34). Usa UserDAO "
            "(app/data/user-dao.js).",
@@ -215,8 +228,9 @@ BOUND_DESC = {
              "usuario node (Dockerfile:17). Aloja los cuatro procesos de Express y la MemoryStore.",
     "B_MDB": "TB2: red Docker del proyecto compose. Mongo solo se expone a esa red (expose 27017, "
              "docker-compose.yml:16-17) y MONGODB_URI no lleva credenciales (docker-compose.yml:8).",
-    "B_EXT": "TB3: destinos que contacta needle.get (app/routes/research.js:15-16) y a los que el 302 de /learn "
-             "envía al navegador (app/routes/index.js:70-73). No hay lista de destinos permitidos.",
+    "B_EXT": "TB3: destinos que contacta el servidor con needle.get (app/routes/research.js:15-16). No hay lista "
+             "de destinos permitidos. Khan Academy no está en esta caja: al destino del 302 de /learn lo "
+             "contacta el navegador, no el servidor (app/routes/index.js:70-73).",
 }
 
 SEV = {"Crítico": "High", "Alto": "High", "Medio": "Medium", "Bajo": "Low"}
@@ -352,7 +366,8 @@ def build_model():
                         L0_NODES, L0_BOUNDS, L0_FLOWS),
                 diagram(1, "L1", "Nivel 1 – Componentes",
                         "Procesos de Express, almacenes y flujos con protocolo y dato, en cuatro zonas de confianza. "
-                        "Los límites TB1, TB2 y TB3 son los cruces entre la zona del contenedor web y las otras tres.",
+                        "Los límites TB1, TB2 y TB3 son los cruces entre la zona del contenedor web y las otras tres. "
+                        "Khan Academy queda fuera de las cajas: solo la contacta el navegador.",
                         L1_NODES, L1_BOUNDS, L1_FLOWS),
             ],
             "diagramTop": 2,

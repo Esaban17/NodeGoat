@@ -629,7 +629,7 @@
             "id": "513c0672-b2ff-568c-856d-d87e51300ef1",
             "data": {
               "name": "Khan Academy\n(/learn)",
-              "description": "Destino del enlace Learning Resources (app/views/layout.html:62). La app solo responde 302 (app/routes/index.js:70-73); quien conecta es el navegador.",
+              "description": "Destino del enlace Learning Resources (app/views/layout.html:62). La app solo responde 302 (app/routes/index.js:70-73); quien conecta es el navegador, por eso queda fuera de las cajas de confianza. El destino real del 302 lo elige el cliente (open redirect).",
               "isTrustBoundary": false,
               "outOfScope": false,
               "reasonOutOfScope": "",
@@ -898,7 +898,7 @@
                 ],
                 "attrs": {
                   "labelText": {
-                    "text": "G04 El navegador sigue el 302 de /learn\nHTTPS",
+                    "text": "G04 El navegador sigue el 302 de /learn\nHTTPS solo en el enlace del menú",
                     "textAnchor": "middle",
                     "textVerticalAnchor": "middle"
                   },
@@ -922,15 +922,15 @@
             "connector": "smooth",
             "data": {
               "type": "tm.Flow",
-              "name": "G04 El navegador sigue el 302 de /learn\nHTTPS",
-              "description": "La app solo responde 302 con Location=req.query.url (app/routes/index.js:70-73); el servidor no contacta a Khan Academy, lo hace el navegador.",
+              "name": "G04 El navegador sigue el 302 de /learn\nHTTPS solo en el enlace del menú",
+              "description": "La app solo responde 302 con Location=req.query.url (app/routes/index.js:70-73); el servidor no contacta a Khan Academy, lo hace el navegador. El destino lo controla quien arma la URL (open redirect, AM-03): HTTPS solo está garantizado para el enlace del menú (app/views/layout.html:62).",
               "outOfScope": false,
               "reasonOutOfScope": "",
               "hasOpenThreats": false,
               "isBidirectional": false,
-              "isEncrypted": true,
+              "isEncrypted": false,
               "isPublicNetwork": true,
-              "protocol": "HTTPS",
+              "protocol": "HTTPS solo en el enlace del menú",
               "threats": [],
               "isTrustBoundary": false
             },
@@ -957,7 +957,7 @@
       {
         "version": "2.6.2",
         "title": "Nivel 1 – Componentes",
-        "description": "Procesos de Express, almacenes y flujos con protocolo y dato, en cuatro zonas de confianza. Los límites TB1, TB2 y TB3 son los cruces entre la zona del contenedor web y las otras tres.",
+        "description": "Procesos de Express, almacenes y flujos con protocolo y dato, en cuatro zonas de confianza. Los límites TB1, TB2 y TB3 son los cruces entre la zona del contenedor web y las otras tres. Khan Academy queda fuera de las cajas: solo la contacta el navegador.",
         "diagramType": "STRIDE",
         "placeholder": "",
         "thumbnail": "./public/content/images/thumbnail.stride.jpg",
@@ -1048,7 +1048,7 @@
             },
             "size": {
               "width": 280,
-              "height": 200
+              "height": 135
             },
             "attrs": {
               "label": {
@@ -1062,7 +1062,7 @@
             "data": {
               "type": "tm.BoundaryBox",
               "name": "TB3 · contenedor web ↔ Internet saliente",
-              "description": "TB3: destinos que contacta needle.get (app/routes/research.js:15-16) y a los que el 302 de /learn envía al navegador (app/routes/index.js:70-73). No hay lista de destinos permitidos.",
+              "description": "TB3: destinos que contacta el servidor con needle.get (app/routes/research.js:15-16). No hay lista de destinos permitidos. Khan Academy no está en esta caja: al destino del 302 de /learn lo contacta el navegador, no el servidor (app/routes/index.js:70-73).",
               "isTrustBoundary": true,
               "hasOpenThreats": false
             }
@@ -1446,7 +1446,7 @@
                   "status": "Open",
                   "severity": "Medium",
                   "score": "Medio (Impacto Medio × Probabilidad Media)",
-                  "description": "Cualquiera que lea el repositorio público obtiene `cookieSecret` y `cryptoKey` (`config/env/all.js:8-9`), la clave de la API de ZAP (`config/env/development.js:6`, `config/env/test.js:6`) y la llave privada RSA (`artifacts/cert/server.key:1`). El `Dockerfile` la copia a la imagen (`Dockerfile:13`) porque `.dockerignore` no la excluye (`.dockerignore:1-6`). `cookieSecret` firma las cookies de sesión (`server.js:82`).",
+                  "description": "Cualquiera que lea el repositorio público obtiene `cookieSecret` y `cryptoKey` (`config/env/all.js:8-9`), la clave de la API de ZAP (`config/env/development.js:6`, `config/env/test.js:6`) y la llave privada RSA (`artifacts/cert/server.key:1`). El `Dockerfile` la copia a la imagen (`Dockerfile:13`) porque `.dockerignore` no la excluye (`.dockerignore:1-6`). Leerlos lo puede hacer cualquiera, pero aprovecharlos necesita otra condición: `cookieSecret` firma las cookies de sesión (`server.js:82`), pero hace falta conocer el ID de una sesión válida; `cryptoKey` solo la usa el cifrado comentado (`app/data/profile-dao.js:15-40`) y la llave es de un HTTPS que también está comentado (`server.js:18-28`).",
                   "mitigation": "[Mitigar] Leer `COOKIE_SECRET` y `CRYPTO_KEY` del entorno, con un valor aleatorio por proceso si faltan; quitar `zapApiKey` del código y borrar `artifacts/cert/` (G6, H3); mantener el gate `secretos`. La llave sigue en el historial de git: es un certificado autofirmado vencido en 2016 y sin uso. (ASVS V2.10.4 · Control: secretos + SAST)"
                 },
                 {
@@ -1470,7 +1470,7 @@
                   "status": "Open",
                   "severity": "Medium",
                   "score": "Medio (Impacto Medio × Probabilidad Media)",
-                  "description": "Si un atacante ejecuta código en el contenedor (por ejemplo con el `eval` de AM-04), la imagen `node:12-alpine` (Node 12 sin soporte desde 2022, sin digest: `Dockerfile:1`, `Dockerfile:7`) no recibe parches y trae `npm` y `yarn` para instalar herramientas. `COPY` copia todo el contexto, incluida la llave privada (`Dockerfile:13`), y no hay `HEALTHCHECK`. El `USER node` (`Dockerfile:17`) limita el daño.",
+                  "description": "Si un atacante ejecuta código en el contenedor (por ejemplo con el `eval` de AM-04), la imagen `node:12-alpine` (Node 12 sin soporte desde 2022, sin digest: `Dockerfile:1`, `Dockerfile:7`) no recibe parches y trae `npm` y `yarn` para instalar herramientas. `COPY` copia todo el contexto, incluida la llave privada (`Dockerfile:13`), y no hay `HEALTHCHECK`. El `USER node` (`Dockerfile:17`) limita el daño. La amenaza es del contenedor web, pero en Threat Dragon una caja de límite no admite amenazas: se cuelga de SES, uno de los procesos que corren en él.",
                   "mitigation": "[Mitigar] `node:22-alpine` fijada por digest, `npm ci --omit=dev --ignore-scripts`, sin `npm`, `npx` ni `yarn` en runtime, código de solo lectura, `HEALTHCHECK`, `cap_drop: ALL` y `no-new-privileges` en compose (G4, H1). (ASVS V14.2.1 · Control: IaC)"
                 }
               ],
@@ -1616,7 +1616,7 @@
                   "severity": "High",
                   "score": "Crítico (Impacto Alto × Probabilidad Alta)",
                   "description": "Un usuario autenticado, incluso uno recién registrado en `/signup`, envía `preTax=process.exit(1)` o `while(true){}` a `POST /contributions`. El servidor pasa `req.body.preTax`, `afterTax` y `roth` a `eval` (`app/routes/contributions.js:32-34`) y ejecuta el código con los privilegios del proceso: puede leer la configuración, conectarse a MongoDB sin credenciales (`docker-compose.yml:8`) o terminar el proceso.",
-                  "mitigation": "[Mitigar] No evaluar la entrada: convertirla con `toPercent()`, que solo acepta `^\\d{1,2}$` (G5, H2). Mantener en el pipeline la regla propia `nodegoat-eval-request` y las pruebas de propiedades de `toPercent()`. (ASVS V5.2.4 · Control: SAST)"
+                  "mitigation": "[Mitigar] No evaluar la entrada: convertirla con `toPercent()`, que solo acepta `^\\d{1,2}$` (G5, H2). La corrección añade al pipeline pruebas de propiedades de `toPercent()`; la regla propia `nodegoat-eval-request` sigue como control. (ASVS V5.2.4 · Control: SAST)"
                 },
                 {
                   "id": "00959d99-5374-52fb-9cc8-090b73f0b021",
@@ -1652,7 +1652,7 @@
                   "severity": "High",
                   "score": "Crítico (Impacto Alto × Probabilidad Alta)",
                   "description": "Node atiende todo en un solo hilo. Un usuario autenticado envía `preTax=while(true){}` a `POST /contributions` y el `eval` (`app/routes/contributions.js:32`) bloquea el event loop para todos; con `threshold=0';while(true){}'` en `GET /allocations/2`, el `$where` (`app/data/allocations-dao.js:78`) deja la consulta colgada y a MongoDB ocupado. Con `process.exit(1)`, el `until` de compose reinicia la app y vuelve a ejecutar `db-reset.js`, que borra y resiembra la base (`docker-compose.yml:9`; `artifacts/db-reset.js:79-81`).",
-                  "mitigation": "[Mitigar] Eliminar las dos vías de ejecución de código: `toPercent()` en G5 (H2) y `toThreshold()` con `$gt` en G10 (H6). Mantener las reglas propias `nodegoat-eval-request` y `nodegoat-mongo-where-interpolation` y las pruebas de propiedades en el pipeline. (ASVS V5.2.4, V5.3.4 · Control: SAST)"
+                  "mitigation": "[Mitigar] Eliminar las dos vías de ejecución de código: `toPercent()` en G5 (H2) y `toThreshold()` con `$gt` en G10 (H6). Cada corrección añade al pipeline las pruebas de propiedades de su función; las reglas propias `nodegoat-eval-request` y `nodegoat-mongo-where-interpolation` siguen como control. (ASVS V5.2.4, V5.3.4 · Control: SAST)"
                 },
                 {
                   "id": "86d662f6-ec00-5b0a-a17d-96a3934ade54",
@@ -1662,8 +1662,8 @@
                   "modelType": "STRIDE",
                   "status": "Open",
                   "severity": "High",
-                  "score": "Alto (Impacto Medio × Probabilidad Alta)",
-                  "description": "Un empleado sin privilegios abre `/benefits` o envía `POST /benefits` con `userId` y `benefitStartDate`: las rutas solo exigen `isLoggedIn` (`app/routes/index.js:55-56`). `isAdmin` existe (`app/routes/session.js:25-34`) pero ninguna ruta lo usa (el arreglo está comentado en `app/routes/index.js:57-60`) y solo se oculta el menú (`app/views/layout.html:48-50`). Así ve a los empleados y cambia sus fechas de beneficio (`app/data/benefits-dao.js:23-30`).",
+                  "score": "Crítico (Impacto Alto × Probabilidad Alta)",
+                  "description": "Un empleado sin privilegios abre `/benefits` o envía `POST /benefits` con `userId` y `benefitStartDate`: las rutas solo exigen `isLoggedIn` (`app/routes/index.js:55-56`). `isAdmin` existe (`app/routes/session.js:25-34`) pero ninguna ruta lo usa (el arreglo está comentado en `app/routes/index.js:57-60`) y solo se oculta el menú (`app/views/layout.html:48-50`). Así ve a los empleados (`app/data/benefits-dao.js:16-20`) y cambia sus fechas de beneficio (`app/data/benefits-dao.js:23-30`): lee y modifica datos de todos los usuarios, no solo los propios.",
                   "mitigation": "[Mitigar] Encadenar `isAdmin` después de `isLoggedIn` en las dos rutas, como indica el código comentado. No se corrige en este proyecto: queda como excepción documentada y como caso del pentest. (ASVS V4.1.3 · Control: revisión manual / pentest)"
                 }
               ],
@@ -1928,8 +1928,8 @@
                   "status": "Open",
                   "severity": "High",
                   "score": "Alto (Impacto Alto × Probabilidad Media)",
-                  "description": "`npm audit` sobre `package-lock.json` (2026-12-02) da 52 vulnerabilidades de runtime, 17 críticas y 25 altas. Un atacante apunta a las alcanzables: `marked@0.3.5` (`package.json:17`) o `bson`, crítico (GHSA-v8w9-2789-6hhr), a través del body parser JSON activo (`server.js:71`). `forever` (`package.json:15`) arrastra una cadena crítica (minimist, nconf) pero solo lo usa `Procfile:1`: no es alcanzable por HTTP.",
-                  "mitigation": "[Mitigar] Quitar `forever` y cambiar el `Procfile` a `node server.js` (G7, H4); actualizar dentro de semver `marked` y las demás dependencias de runtime con `npm audit fix --omit=dev` (G12, H8). `swig` no tiene corrección y se declara `not_affected` en el VEX; `bson` y `mongodb@2` quedan como excepción documentada, con plan de migrar el driver. (ASVS V14.2.1 · Control: SCA)"
+                  "description": "`npm audit` sobre `package-lock.json` (2026-12-02) da 52 vulnerabilidades de runtime, 17 críticas y 25 altas. De las críticas, la de camino más directo desde HTTP es `bson` 1.0.9 (`package-lock.json:16078`), que trae el driver `mongodb` (`package.json:18`). Su aviso (GHSA-v8w9-2789-6hhr, CVE-2020-7610, CWE-502) dice que las versiones anteriores a 1.1.4 ignoran un `_bsontype` desconocido y serializan el objeto como documento y no como el tipo BSON previsto; el body parser JSON (`server.js:71`) deja que cualquier cliente envíe esos objetos. Va en E por el peor caso que declara el aviso (CVSS 9.8: por red, sin privilegios y con impacto alto en confidencialidad, integridad y disponibilidad), es decir, que un cliente sin privilegios lea o cambie datos que la app no le concede. El aviso no documenta una escalada concreta: el impacto Alto es ese peor caso, no algo demostrado. `marked` se trata en AM-06. `forever` (`package.json:15`) arrastra una cadena crítica (minimist, nconf) pero solo lo usa `Procfile:1`: no es alcanzable por HTTP.",
+                  "mitigation": "[Mitigar] Quitar `forever` y cambiar el `Procfile` a `node server.js` (G7, H4); actualizar dentro de semver las dependencias de runtime con `npm audit fix --omit=dev` (G12, H8; `marked` se detalla en AM-06). `swig` no tiene corrección y se declara `not_affected` en el VEX; `bson` y `mongodb@2` quedan como excepción documentada, con plan de migrar el driver. (ASVS V14.2.1 · Control: SCA)"
                 }
               ],
               "hasOpenThreats": true,
@@ -2192,7 +2192,7 @@
                   "severity": "High",
                   "score": "Alto (Impacto Alto × Probabilidad Media)",
                   "description": "Quien lea la base (por un respaldo, otra vulnerabilidad o un acceso a la red de compose, donde Mongo no pide credenciales: `docker-compose.yml:8`) obtiene las contraseñas tal como se escribieron (`app/data/user-dao.js:25`, comparadas con `===` en `app/data/user-dao.js:61`) y el SSN, la fecha de nacimiento, la dirección y las cuentas bancarias sin cifrar (`app/data/profile-dao.js:53-65`). El hash y el cifrado existen, pero comentados (`app/data/user-dao.js:26-30`, `app/data/profile-dao.js:15-40`).",
-                  "mitigation": "[Mitigar] Guardar las contraseñas con `bcrypt` (el paquete ya está declarado, `package.json:8`) y cifrar `ssn`, `dob` y las cuentas con una llave fuera del repositorio. No se corrige en este proyecto: queda como excepción documentada (app de entrenamiento sin datos reales) y como caso del pentest. (ASVS V2.4.1, V6.1.1 · Control: revisión manual / pentest)"
+                  "mitigation": "[Mitigar] Guardar las contraseñas con una función de hash de contraseña mantenida (`bcrypt` o argon2). No sirve el paquete declarado, `bcrypt-nodejs@0.0.3` (`package.json:8`): está abandonado y, aunque se importa (`app/data/user-dao.js:1`), solo se llama desde código comentado (`app/data/user-dao.js:26-30`). Cifrar `ssn`, `dob` y las cuentas con una llave fuera del repositorio. No se corrige en este proyecto: queda como excepción documentada (app de entrenamiento sin datos reales) y como caso del pentest. (ASVS V2.4.1, V6.1.1 · Control: revisión manual / pentest)"
                 }
               ],
               "hasOpenThreats": true,
@@ -2323,7 +2323,7 @@
           {
             "position": {
               "x": 940,
-              "y": 655
+              "y": 690
             },
             "size": {
               "width": 220,
@@ -2427,7 +2427,7 @@
             "id": "ade2cd87-aec2-52a8-ada3-a815f30e258c",
             "data": {
               "name": "Khan Academy\n(/learn)",
-              "description": "Destino del enlace Learning Resources (app/views/layout.html:62). La app solo responde 302 (app/routes/index.js:70-73); quien conecta es el navegador.",
+              "description": "Destino del enlace Learning Resources (app/views/layout.html:62). La app solo responde 302 (app/routes/index.js:70-73); quien conecta es el navegador, por eso queda fuera de las cajas de confianza. El destino real del 302 lo elige el cliente (open redirect).",
               "isTrustBoundary": false,
               "outOfScope": false,
               "reasonOutOfScope": "",
@@ -2511,7 +2511,7 @@
                   "status": "Open",
                   "severity": "High",
                   "score": "Crítico (Impacto Alto × Probabilidad Alta)",
-                  "description": "Un atacante envía miles de `POST /login` contra `admin`, `user1` o `user2` sin que nada lo frene: no hay límite de intentos ni bloqueo (`app/routes/session.js:53-119`) ni una librería de límite de tasa (`package.json:7-23`). Las contraseñas semilla están publicadas (`README.md:22-23`), se resiembran en cada arranque (`artifacts/db-reset.js:12-37`) y la política acepta cualquier texto de 1 a 20 caracteres (`app/routes/session.js:144`).",
+                  "description": "Un atacante envía miles de `POST /login` contra `admin`, `user1` o `user2` sin que nada lo frene: no hay límite de intentos ni bloqueo (`app/routes/session.js:53-119`) ni una librería de límite de tasa (`package.json:7-23`). Las contraseñas semilla están publicadas (`README.md:22-23`), se resiembran en cada arranque (`artifacts/db-reset.js:12-37`) y la política acepta cualquier texto de 1 a 20 caracteres (`app/routes/session.js:144`). Se modela sobre el flujo F01 porque el ataque son las credenciales que viajan por él: SES las recibe igual sin importar quién o cuántas veces las envíe.",
                   "mitigation": "[Mitigar] Limitar los intentos fallidos por cuenta y por IP (retardo creciente o bloqueo temporal), rechazar contraseñas débiles o filtradas, cambiar las contraseñas semilla en cualquier despliegue real y registrar los fallos (AM-09). (ASVS V2.2.1 · Control: revisión manual / pentest)"
                 },
                 {
@@ -2698,10 +2698,10 @@
                   "type": "Tampering",
                   "modelType": "STRIDE",
                   "status": "Open",
-                  "severity": "High",
-                  "score": "Alto (Impacto Medio × Probabilidad Alta)",
+                  "severity": "Medium",
+                  "score": "Medio (Impacto Medio × Probabilidad Media)",
                   "description": "Una página del atacante envía un formulario oculto a `POST /profile`, `/contributions`, `/memos` o `/benefits` mientras la víctima tiene sesión y cambia, por ejemplo, la cuenta bancaria de su perfil. No hay token anti-CSRF: `csurf` está comentado (`server.js:7`, `server.js:104-113`), los formularios llevan `_csrf` vacío (`app/views/profile.html:73`) y la cookie no define `SameSite` (`server.js:78-102`).",
-                  "mitigation": "[Mitigar] Activar `csurf` y enviar el token en cada formulario. En este proyecto solo se añade `SameSite=Lax` a la cookie (G8, H5), que impide enviarla en los POST entre sitios; el token anti-CSRF queda como excepción documentada y se prueba en el pentest. (ASVS V4.2.2, V3.4.3 · Control: DAST)"
+                  "mitigation": "[Mitigar] Activar `csurf` y enviar el token en cada formulario. En este proyecto solo se añade `SameSite=Lax` a la cookie (G8, H5), que impide enviarla en los POST entre sitios; el token anti-CSRF queda como excepción documentada y se prueba en el pentest. (ASVS V4.2.2, V3.4.3 · Control: revisión manual / pentest + DAST)"
                 },
                 {
                   "id": "75019f21-fd21-5947-b312-4ae6aae213f7",
@@ -2712,8 +2712,8 @@
                   "status": "Open",
                   "severity": "Medium",
                   "score": "Medio (Impacto Medio × Probabilidad Media)",
-                  "description": "Un sitio del atacante incrusta `/login` o `/profile` en un iframe transparente y engaña al usuario para que haga clic en la app (clickjacking). Las respuestas no traen `X-Frame-Options` ni CSP (`helmet.frameguard()` está comentado, `server.js:44-45`) ni `X-Content-Type-Options` (`server.js:63-64`), y delatan el framework con `X-Powered-By: Express` (`server.js:42`; observado en `GET /login`).",
-                  "mitigation": "[Mitigar] `app.disable(\"x-powered-by\")` y un middleware con `X-Frame-Options: DENY` y `X-Content-Type-Options: nosniff` (G8, H5), sin `helmet`, cuya versión instalada es vulnerable. La CSP queda en WARN porque las vistas tienen scripts inline. (ASVS V14.4.7, V14.4.4, V14.3.3 · Control: DAST)"
+                  "description": "Un sitio del atacante incrusta `/login` o `/profile` en un iframe transparente y engaña al usuario para que haga clic en la app (clickjacking). Las respuestas no traen `X-Frame-Options` ni CSP (`helmet.frameguard()` está comentado, `server.js:44-45`) ni `X-Content-Type-Options` (`server.js:63-64`), y delatan el framework con `X-Powered-By: Express` (`server.js:42`; observado en `GET /login`). Va en T porque el daño principal es el clickjacking, que hace que la víctima ejecute acciones que no pretende; `X-Powered-By` es divulgación (I) menor y se agrupa aquí porque se corrige con el mismo cambio de cabeceras.",
+                  "mitigation": "[Mitigar] `app.disable(\"x-powered-by\")` y un middleware con `X-Frame-Options: DENY` y `X-Content-Type-Options: nosniff` (G8, H5), sin `helmet`: la versión instalada, 2.3.0 (`package-lock.json:19317`), depende de `helmet-csp` 1.2.2 (`package-lock.json:19336`), afectado por GHSA-c3m8-x3cg-qm2c. La CSP queda en WARN porque las vistas tienen scripts inline. (ASVS V14.4.7, V14.4.4, V14.3.3 · Control: DAST)"
                 }
               ],
               "isTrustBoundary": false
@@ -2910,7 +2910,7 @@
                 ],
                 "attrs": {
                   "labelText": {
-                    "text": "F06 El navegador sigue el 302 de /learn\nHTTPS",
+                    "text": "F06 El navegador sigue el 302 de /learn\nHTTPS solo en el enlace del menú",
                     "textAnchor": "middle",
                     "textVerticalAnchor": "middle"
                   },
@@ -2934,15 +2934,15 @@
             "connector": "smooth",
             "data": {
               "type": "tm.Flow",
-              "name": "F06 El navegador sigue el 302 de /learn\nHTTPS",
-              "description": "La app solo emite el 302 con Location=req.query.url (app/routes/index.js:70-73, parte de la respuesta de F03); el servidor no contacta a Khan Academy, lo hace el navegador. El destino del enlace del menú es Khan Academy (app/views/layout.html:62). No pasa por el contenedor web.",
+              "name": "F06 El navegador sigue el 302 de /learn\nHTTPS solo en el enlace del menú",
+              "description": "La app solo emite el 302 con Location=req.query.url (app/routes/index.js:70-73, parte de la respuesta de F03); el servidor no contacta a Khan Academy, lo hace el navegador. El destino lo controla el cliente (open redirect, AM-03): HTTPS solo vale para el enlace legítimo del menú, que apunta a Khan Academy (app/views/layout.html:62); con otra URL el navegador va adonde diga el enlace. No pasa por el contenedor web ni cruza ningún límite: Khan Academy queda fuera de las cajas del diagrama.",
               "outOfScope": false,
               "reasonOutOfScope": "",
               "hasOpenThreats": false,
               "isBidirectional": false,
-              "isEncrypted": true,
+              "isEncrypted": false,
               "isPublicNetwork": true,
-              "protocol": "HTTPS",
+              "protocol": "HTTPS solo en el enlace del menú",
               "threats": [],
               "isTrustBoundary": false
             },
@@ -2956,11 +2956,11 @@
             "vertices": [
               {
                 "x": 100,
-                "y": 760
+                "y": 775
               },
               {
                 "x": 1050,
-                "y": 760
+                "y": 775
               }
             ]
           },
@@ -3419,7 +3419,7 @@
                   "severity": "High",
                   "score": "Crítico (Impacto Alto × Probabilidad Alta)",
                   "description": "Un usuario autenticado envía `threshold=1'; return 1 == '1` a `GET /allocations/2` y recibe las allocations de todos, o `threshold=0';while(true){}'` y la consulta no termina (los dos ejemplos del comentario de `app/data/allocations-dao.js:67-68`). El `threshold` se interpola en un `$where` que MongoDB ejecuta como JavaScript (`app/data/allocations-dao.js:77-79`); el arreglo con `parseInt` está comentado (`app/data/allocations-dao.js:63-76`).",
-                  "mitigation": "[Mitigar] Validar el umbral con `toThreshold()` (entero de 0 a 99) y consultar con `{userId, stocks: {$gt: n}}`, sin `$where` (G10, H6). Mantener la regla propia `nodegoat-mongo-where-interpolation` y las pruebas de propiedades de `toThreshold()`. (ASVS V5.3.4 · Control: SAST)"
+                  "mitigation": "[Mitigar] Validar el umbral con `toThreshold()` (entero de 0 a 99) y consultar con `{userId, stocks: {$gt: n}}`, sin `$where` (G10, H6). La corrección añade al pipeline pruebas de propiedades de `toThreshold()`; la regla propia `nodegoat-mongo-where-interpolation` sigue como control. (ASVS V5.3.4 · Control: SAST)"
                 }
               ],
               "isTrustBoundary": false
@@ -3506,7 +3506,7 @@
                   "modelType": "STRIDE",
                   "status": "Open",
                   "severity": "High",
-                  "score": "Alto (Impacto Alto × Probabilidad Media)",
+                  "score": "Crítico (Impacto Alto × Probabilidad Alta)",
                   "description": "Un usuario autenticado abre `/research?url=http://mongo:27017/&symbol=x` (o un host de la red interna) y el servidor hace la petición y devuelve el cuerpo sin filtrar (`app/routes/research.js:15-27`). La URL base viaja en un campo oculto que controla el cliente (`app/views/research.html:17`) y no hay lista de destinos. Con una URL propia, el HTML del atacante se sirve como `text/html` desde el origen de la app.",
                   "mitigation": "[Mitigar] Fijar el destino en el servidor (la URL base no debe venir del cliente), validarlo contra una lista de permitidos como `finance.yahoo.com`, bloquear IP privadas y de loopback y no reenviar el cuerpo como HTML. No se corrige en este proyecto: queda como excepción documentada y como caso del pentest. (ASVS V12.6.1 · Control: SAST + pentest)"
                 }
@@ -3519,6 +3519,82 @@
             },
             "target": {
               "cell": "1a30e3ff-0ff7-5484-a88c-913eda5f52db"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": ""
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 26,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F14 Contexto ↔ HTML\nen proceso",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "args": {
+                    "keepGradient": true,
+                    "ensureLegibility": true
+                  }
+                }
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F14 Contexto ↔ HTML\nen proceso",
+              "description": "Sin symbol en la query, el research proxy renderiza el formulario: res.render('research', contexto) (app/routes/research.js:31-33); Swig devuelve el HTML que la ruta envía al cliente.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "En proceso",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "d4368027-c45b-5a57-9c43-3b1ff2e1d014",
+            "source": {
+              "cell": "56a746b3-a531-511f-99ee-423aac20dfdb"
+            },
+            "target": {
+              "cell": "9a74d433-eb0f-55d7-b036-abef6ef6e83f"
             },
             "vertices": []
           }
