@@ -3,7 +3,7 @@
 - **Estado**: Aceptada. Reemplaza la fila "Licencias (Grant)" de [gates-trinquete-con-linea-base](./2026-12-02-gates-trinquete-con-linea-base.md) y lo que [herramientas-por-etapa](./2026-12-02-herramientas-por-etapa.md) y el spec dicen sobre "bloquear GPL, AGPL o SSPL".
 - **Fecha**: 2026-12-02
 - **Feature / PR**: ssdlc-nodegoat · (PR G1)
-- **Decidió**: equipo
+- **Decidió**: usuario (propuesta por el equipo durante la implementación del pipeline; validada el 2026-12-02)
 
 ## Contexto
 El spec y los ADRs previos piden que el gate de licencias bloquee GPL, AGPL o SSPL (`.grant.yaml` con *deny*). Grant 0.8.0 (la versión fijada) no admite lista de rechazo: su configuración solo tiene `allow` y rechaza toda licencia que no esté en ella.
