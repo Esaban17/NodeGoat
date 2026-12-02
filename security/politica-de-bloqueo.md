@@ -92,11 +92,13 @@ SBOM versionado: `security/sbom/nodegoat.cdx.json` (el `sbom.cdx.json` que gener
 - **Secretos retirados en G6 (riesgo aceptado del historial):** G6 borró `artifacts/cert/` (llave privada RSA
   y certificado) y sacó del código `zapApiKey`, `cookieSecret` y `cryptoKey`: ahora vienen de `ZAP_API_KEY`,
   `COOKIE_SECRET` y `CRYPTO_KEY` (si faltan, `zapApiKey` queda vacía y los otros dos son aleatorios por
-  proceso; ningún valor fijo queda en el repo) y `.gitleaksignore` quedó sin entradas. Los valores viejos
-  siguen en el historial de git. Se acepta porque la llave es de un certificado autofirmado de demo, vencido
-  el 2016-04-24 y sin uso (`server.js:18-28` comentado), y los otros valores eran de ejemplo, públicos en el
-  NodeGoat original, y no protegen nada desplegado. La historia no se reescribe (ADR
-  `gates-trinquete-con-linea-base`); un despliegue real define sus propios `COOKIE_SECRET` y `CRYPTO_KEY`.
+  proceso; ningún valor fijo queda en la configuración) y `.gitleaksignore` quedó sin entradas. El tutorial
+  sigue mostrando valores de ejemplo como texto (p. ej. un `cryptoKey` en `app/views/tutorial/a6.html:83`):
+  no son configuración y nada los usa. Los valores viejos siguen en el historial de git. Se acepta porque la
+  llave es de un certificado autofirmado de demo, vencido el 2016-04-24 y sin uso (`server.js:18-28`
+  comentado), y los otros valores eran de ejemplo, públicos en el NodeGoat original, y no protegen nada
+  desplegado. La historia no se reescribe (ADR `gates-trinquete-con-linea-base`); un despliegue real define
+  sus propios `COOKIE_SECRET` y `CRYPTO_KEY`.
 - **Allowlist de rutas** de Gitleaks: solo `security/reportes/` y `security/sbom/`, porque son salidas de
   escáneres (ya redactadas o sin secretos) que se reescriben en varios grupos; un fingerprint por línea no
   sería estable. Los archivos que esos reportes citan se escanean en su ubicación original.
