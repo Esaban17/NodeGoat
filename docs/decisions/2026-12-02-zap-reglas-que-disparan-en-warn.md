@@ -3,7 +3,7 @@
 - **Estado**: Aceptada. Reemplaza el criterio de `.zap/rules.tsv` del spec ("FAIL: toda regla de riesgo High") y precisa la fila DAST de [gates-trinquete-con-linea-base](./2026-12-02-gates-trinquete-con-linea-base.md).
 - **Fecha**: 2026-12-02
 - **Feature / PR**: ssdlc-nodegoat · (PR G1)
-- **Decidió**: equipo
+- **Decidió**: usuario (propuesta por el equipo durante la implementación del pipeline; validada el 2026-12-02)
 
 ## Contexto
 El spec ponía en FAIL toda regla High y las Medium que no disparan. En la calibración, la regla 10028 (Off-site Redirect, High) dispara hoy por `/learn?url=` (open redirect intencional, `app/routes/index.js:72`), que se corrige en G11. Si esa regla estuviera en FAIL, el gate DAST quedaría en rojo en `main` hasta G11, y eso es justo lo que el trinquete quiere evitar.
