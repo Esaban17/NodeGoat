@@ -6,3 +6,5 @@ infra/docker-compose.yml
 .gitignore
 reportes
 imagen.tar
+security
+docs
