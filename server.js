@@ -64,7 +64,18 @@ MongoClient.connect(db, (err, db) => {
     app.use(nosniff());
     */
 
-    // Adding/ remove HTTP Headers for security
+    // Fix for A5 - Security MisConfig (H5): the headers that are really enabled.
+    // Written by hand instead of with helmet: the installed helmet 2.3.0 pulls in helmet-csp 1.2.2, which is
+    // affected by GHSA-c3m8-x3cg-qm2c. CSP stays off (the views use inline scripts) and HSTS needs HTTPS.
+    // Registered before favicon and express.static so every response gets them.
+    app.disable("x-powered-by");
+    app.use((req, res, next) => {
+        res.setHeader("X-Content-Type-Options", "nosniff");
+        res.setHeader("X-Frame-Options", "DENY");
+        next();
+    });
+
+    // Favicon: registered after the security headers above, so its response gets them too
     app.use(favicon(__dirname + "/app/assets/favicon.ico"));
 
     // Express middleware to populate "req.body" so we can access POST variables
@@ -82,22 +93,21 @@ MongoClient.connect(db, (err, db) => {
         secret: cookieSecret,
         // Both mandatory in Express v4
         saveUninitialized: true,
-        resave: true
+        resave: true,
+        // Fix for A3/A8 (H5): HttpOnly hides the cookie from scripts; SameSite=Lax stops the browser from sending
+        // it on cross-site POSTs. "secure" needs HTTPS and "maxAge" is still a TODO (see the comment below).
+        cookie: {
+            httpOnly: true,
+            sameSite: "lax"
+        }
         /*
         // Fix for A5 - Security MisConfig
         // Use generic cookie name
         key: "sessionId",
         */
 
-        /*
-        // Fix for A3 - XSS
-        // TODO: Add "maxAge"
-        cookie: {
-            httpOnly: true
-            // Remember to start an HTTPS server to get this working
-            // secure: true
-        }
-        */
+        // TODO: add "maxAge" and, once the app is served over HTTPS (see the commented https server at the end of
+        // this file), "secure: true" to the cookie options above.
 
     }));
 
