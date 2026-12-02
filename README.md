@@ -93,7 +93,7 @@ docker build --secret id=extra_ca,src="$EXTRA_CA_BUNDLE" -f infra/Dockerfile .  
 ```
 
 - **En el build.** La CA entra como secreto de BuildKit, solo durante `npm ci`, y **no** queda en la imagen.
-- **Con `escanear-local.sh`.** Si `EXTRA_CA_BUNDLE` apunta a un archivo, el script lo monta en cada contenedor de escaneo (ZAP no lo necesita: solo habla con la app local) en `/etc/ssl/extra-ca.pem` y exporta `SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE` y `NODE_EXTRA_CA_CERTS`.
+- **Con `escanear-local.sh`.** Si `EXTRA_CA_BUNDLE` apunta a un archivo (ruta absoluta; si no existe, el script termina con error), el script lo monta en cada contenedor de escaneo (ZAP no lo necesita: solo habla con la app local) en `/etc/ssl/extra-ca.pem` y exporta `SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE` y `NODE_EXTRA_CA_CERTS`.
 - **Con `publicar.sh`.** Lo pasa a `curl --cacert`.
 - **En GitHub Actions.** No hace falta.
 

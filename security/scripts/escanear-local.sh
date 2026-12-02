@@ -43,10 +43,15 @@ gate() {
   fallos=$((fallos + 1))
 }
 
-# El objetivo va tal cual al plan YAML de ZAP: la ruta solo admite caracteres que no pueden cerrar una cadena.
+# Todo valor del entorno que llega a ZAP o al curl de humo se valida aquí. El objetivo y los minutos van tal cual
+# al plan YAML de ZAP: la ruta solo admite caracteres que no pueden cerrar una cadena, y los otros dos, dígitos.
 guard_zap() {
   if [[ ! "$ZAP_TARGET" =~ ^http://(localhost|127\.0\.0\.1)(:[0-9]+)?(/[A-Za-z0-9._~/-]*)?$ ]]; then
     echo "objetivo de ZAP rechazado: '$ZAP_TARGET' (solo http://localhost o http://127.0.0.1)" >&2
+    exit 2
+  fi
+  if [[ ! "${ZAP_FULL_MINUTOS:-30}" =~ ^[0-9]+$ || ! "$HOST_PORT" =~ ^[0-9]+$ ]]; then
+    echo "valor rechazado: ZAP_FULL_MINUTOS y HOST_PORT solo admiten dígitos" >&2
     exit 2
   fi
 }

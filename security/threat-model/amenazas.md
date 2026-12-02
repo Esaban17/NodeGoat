@@ -33,7 +33,7 @@ La prioridad es impacto × probabilidad en una matriz 3×3: Crítico (9), Alto (
 | Total | 21 | |
 
 Por prioridad: 6 críticas, 6 altas, 8 medias, 1 baja.
-Por estado: 6 corregidas en G4, G5, G6, G7, G8; 9 en línea base; 6 en pentest.
+Por estado: 5 corregidas en G4, G5, G6, G7, G8; 10 en línea base; 6 en pentest.
 
 ## Tabla de amenazas
 
@@ -90,7 +90,7 @@ Amenaza → requisito ASVS → control del pipeline que lo verifica → estado. 
 | AM-15 | Secretos embebidos en el repositorio y en la imagen | V2.10.4 (secretos fuera del código) | `secretos` (Gitleaks) y `sast` (Semgrep, secreto embebido de express-session): esperado | H3 | corregida en G6 | — |
 | AM-16 | Credenciales y secretos escritos en el log al arrancar | V7.1.1 (sin credenciales en logs) | Revisión manual (`docker compose logs` tras el arranque) | — | pentest | — |
 | AM-17 | Credenciales y cookie de sesión viajan sin cifrar (HTTP) | V9.1.1 (TLS) | Revisión manual de diseño (ZAP baseline corre sobre HTTP en localhost, así que no lo mide) | — | línea base | — |
-| AM-18 | Un solo request detiene la app: while(true) por eval o `$where` | V5.2.4 (sin eval), V5.3.4 (inyección en la base) | `sast`: `nodegoat-eval-request` y `nodegoat-mongo-where-interpolation` (esperado) y pruebas de propiedades de `toPercent()` | H2, H6 | corregida en G5 | Solo la vía del `eval` (H2); la del `$where` (H6) sigue abierta, en la línea base |
+| AM-18 | Un solo request detiene la app: while(true) por eval o `$where` | V5.2.4 (sin eval), V5.3.4 (inyección en la base) | `sast`: `nodegoat-eval-request` y `nodegoat-mongo-where-interpolation` (esperado) y pruebas de propiedades de `toPercent()` | H2 (parcial), H6 | línea base | G5 quita la vía del `eval` (H2); la del `$where` (H6) sigue abierta |
 | AM-19 | /benefits sin comprobar el rol de administrador | V4.1.3 (privilegios mínimos) | Revisión manual / pentest (abrir `/benefits` con `user1`) | — | línea base | — |
 | AM-20 | Contenedor con base sin soporte y npm/yarn en runtime | V14.2.1 (componentes actualizados) | `iac`: Checkov sobre `infra/Dockerfile` (p. ej. CKV_DOCKER_2, sin HEALTHCHECK; esperado) y Trivy sobre la imagen | H1 | corregida en G4 | Si Node 22 rompe el driver de MongoDB, el respaldo documentado conserva `node:12` con la excepción «runtime EOL» |
 | AM-21 | Dependencias de runtime con vulnerabilidades críticas conocidas | V14.2.1 (componentes actualizados) | `sca`: gate de Grype (`--fail-on critical --only-fixed`) sobre el SBOM de las dependencias npm, y Dependabot (PR semanales de npm); `iac`: el reporte completo de Trivy sobre la imagen también lista las librerías npm, pero su gate solo cubre paquetes del SO (`--pkg-types os`) | H4, H8 | corregida en G7 | Solo `forever` (H4). Residual en la línea base: las dependencias de H8, `swig` (VEX) y `bson`/`mongodb@2` (plan: migrar el driver) |
@@ -102,11 +102,11 @@ Cada hallazgo está trazado a la amenaza que lo origina. H1 a H5 se corrigieron 
 | Hallazgo | Grupo | Debilidad | Amenazas |
 |---|---|---|---|
 | H1 | G4 | Imagen base `node:12-alpine` sin soporte ni digest, sin HEALTHCHECK, con npm y yarn en runtime | AM-20 |
-| H2 | G5 | `eval` sobre `req.body` en las contribuciones | AM-04, AM-18 |
+| H2 | G5 | `eval` sobre `req.body` en las contribuciones | AM-04, AM-18 (parcial) |
 | H3 | G6 | Secretos embebidos: llave privada, `cookieSecret`, `cryptoKey` y `zapApiKey` | AM-15 |
 | H4 | G7 | Dependencia `forever`, sin uso, con una cadena de vulnerabilidades críticas | AM-21 |
 | H5 | G8 | Cabeceras de seguridad ausentes y cookie de sesión sin `SameSite` | AM-07 (parcial), AM-08 |
-| H6 | — (sin corregir) | `$where` con el `threshold` interpolado en allocations | AM-05, AM-18 |
+| H6 | — (sin corregir) | `$where` con el `threshold` interpolado en allocations | AM-05, AM-18 (parcial) |
 | H7 | — (sin corregir) | Open redirect en `/learn` | AM-03 |
 | H8 | — (sin corregir) | `marked@0.3.5` y críticos transitivos corregibles dentro de semver | AM-06 (parcial), AM-21 |
 

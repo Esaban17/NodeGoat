@@ -1,6 +1,6 @@
 # Priorización SCA: CRITICAL y HIGH de runtime (Grype) del run 'antes' (security/reportes/antes/grype.json, Run 1 46937316893) contrastadas con el run del PR #5.
 # CVSS v3: el del aviso GHSA que usa Grype; * = el de NVD cuando el aviso no lo trae. EPSS: api.first.org (respuesta en epss-consulta.json), consulta 2026-12-02T19:55:27Z.
-# KEV: catálogo oficial de CISA, versión 2026.11.30 (1810 entradas), consulta 2026-12-02T19:55:27Z: 0 coincidencias.
+# KEV: catálogo oficial de CISA, versión 2026.11.30 (1810 entradas): 0 coincidencias. Cruce versionado en kev-consulta.json (2026-12-02T21:54:53Z, misma versión del catálogo).
 estado,paquete,aviso,cve,severidad,cvss_v3,epss,percentil_epss,kev,correccion,alcanzable,decision
 viva,qs@6.5.2,GHSA-hrpp-h998-j3pp,CVE-2022-24999,High,7.5,0.20035,0.975,no,6.5.3,"Sí: Express 4.16.4 parsea con qs el query string de cualquier URL, sin sesión",Viva; prioridad 1. Corrección en semver (express ≥4.17.3); H8 no implementado
 viva,minimist@0.0.10,GHSA-xvch-5gv4-984h,CVE-2021-44906,Critical,9.8,0.04581,0.918,no,0.2.4,No: solo la carga el CLI de swig (bin/swig.js:5) vía optimist,Excepción en .grype.yaml (ADR minimist-via-swig-excepcion)

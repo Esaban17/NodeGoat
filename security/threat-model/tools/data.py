@@ -355,10 +355,10 @@ AMENAZAS = [
                     "propiedades en el pipeline; la del `$where` no se corrige. Las reglas propias "
                     "`nodegoat-eval-request` y `nodegoat-mongo-where-interpolation` siguen como control.",
          estado="Open", asvs=["V5.2.4", "V5.3.4"], control="SAST",
-         hallazgo="H2, H6", traza="corregida en G5",
+         hallazgo="H2 (parcial), H6", traza="línea base",
          verifica="`sast`: `nodegoat-eval-request` y `nodegoat-mongo-where-interpolation` (esperado) y "
                   "pruebas de propiedades de `toPercent()`",
-         nota="Solo la vía del `eval` (H2); la del `$where` (H6) sigue abierta, en la línea base"),
+         nota="G5 quita la vía del `eval` (H2); la del `$where` (H6) sigue abierta"),
     # ------------------------------------------------------------ E · Elevación de privilegios
     dict(id="AM-19", elem="BIZ", stride="Elevation of privilege",
          titulo="/benefits sin comprobar el rol de administrador",
