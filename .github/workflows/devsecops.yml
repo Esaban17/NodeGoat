@@ -165,6 +165,7 @@ jobs:
           docker run --rm -v "$PWD:/src" -w /src "$TRIVY_IMG" \
             image --input imagen.tar --format json -o reportes/trivy-image.json
       - name: Gate · Checkov sobre infra/ (fallos fuera de soft-fail-on)
+        if: ${{ !cancelled() }}
         run: |
           docker run --rm -v "$PWD:/src" -w /src "$CHECKOV_IMG" \
             -d infra --framework dockerfile ansible --config-file .checkov.yaml --quiet --compact \
@@ -182,7 +183,7 @@ jobs:
           path: reportes/
           retention-days: 30
 
-  # Etapa 6 · DAST (ZAP baseline como gate + ZAP AF autenticado informativo)
+  # Etapa 6 · DAST (ZAP baseline + ZAP AF autenticado como user1; ambos son gates)
   dast:
     needs: build
     runs-on: ubuntu-latest
@@ -194,6 +195,14 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: imagen
+      - name: Descargar la imagen de ZAP (reintenta si el registro falla; no es un gate)
+        run: |
+          for intento in 1 2 3; do
+            if docker pull -q "$ZAP_IMG"; then exit 0; fi
+            echo "::warning::fallo de red al descargar ZAP (intento $intento de 3)"
+            sleep 15
+          done
+          exit 1
       - name: Levantar app y Mongo (espera el healthcheck de web)
         run: |
           docker load -i imagen.tar
@@ -214,7 +223,7 @@ jobs:
           docker run --rm --network host -v "$PWD/.zap:/zap/wrk/.zap:ro" -v "$PWD/reportes:/zap/wrk/out:rw" "$ZAP_IMG" \
             zap-baseline.py -t http://localhost:4000 -c .zap/rules.tsv -I -m 2 \
             -r out/zap-baseline.html -J out/zap-baseline.json -x out/zap-baseline.xml
-      - name: Informativo · ZAP AF autenticado (.zap/plan.yaml)
+      - name: Gate · ZAP AF autenticado como user1 (.zap/plan.yaml; falla si el login de user1 no se verifica)
         if: ${{ !cancelled() && steps.humo.outcome == 'success' }}
         run: |
           docker run --rm --network host -v "$PWD/.zap:/zap/wrk/.zap:ro" -v "$PWD/reportes:/zap/wrk/out:rw" "$ZAP_IMG" \
@@ -274,17 +283,20 @@ jobs:
           DT_RESULTADO: ${{ steps.dt.outcome }}
           DD_RESULTADO: ${{ steps.dd.outcome }}
         run: |
+          # $2 y $3: secretos del destino (solo se mira si están vacíos; nunca se imprimen)
           estado() {
             case "$1" in
               success) echo "publicado" ;;
-              skipped) echo "omitido: faltan los secretos ($2)" ;;
+              skipped)
+                if [ -z "$2" ] || [ -z "$3" ]; then echo "omitido: faltan los secretos ($4)"
+                else echo "omitido: un paso anterior del job falló"; fi ;;
               *) echo "falló ($1)" ;;
             esac
           }
           {
             echo "## Publicación"
-            echo "- Dependency-Track: $(estado "$DT_RESULTADO" 'DT_URL, DT_API_KEY')"
-            echo "- DefectDojo: $(estado "$DD_RESULTADO" 'DD_URL, DD_TOKEN')"
+            echo "- Dependency-Track: $(estado "$DT_RESULTADO" "$DT_URL" "$DT_API_KEY" 'DT_URL, DT_API_KEY')"
+            echo "- DefectDojo: $(estado "$DD_RESULTADO" "$DD_URL" "$DD_TOKEN" 'DD_URL, DD_TOKEN')"
             echo
             echo "Reportes disponibles como artefactos del run:"
             for f in reportes/*; do
