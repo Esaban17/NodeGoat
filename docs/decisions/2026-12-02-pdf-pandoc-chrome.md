@@ -1,6 +1,6 @@
 # Documento técnico PDF generado desde los markdown de `security/` con pandoc y Chrome headless
 
-- **Estado**: Aceptada
+- **Estado**: Aceptada; los pasos 1 y 2 quedan reemplazados por [2026-12-02-pdf-armador-python.md](./2026-12-02-pdf-armador-python.md)
 - **Fecha**: 2026-12-02
 - **Feature / PR**: ssdlc-nodegoat · (PR G15)
 - **Decidió**: flujo (spec aprobado)
