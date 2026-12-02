@@ -94,7 +94,7 @@ w("- El requisito ASVS 4.0.3 es un ID de la tabla del diseño; entre paréntesis
   "revisión manual y el pentest cuando ninguna herramienta lo detecta. «Esperado» significa que el detector se "
   "confirma en la calibración del pipeline (G1), igual que en el diseño.")
 w("- En Threat Dragon todas las amenazas están en estado `Open`: el modelo describe el commit base, antes de las "
-  "correcciones G4 a G12. El estado final de cada una es la columna Estado de la matriz.")
+  "correcciones G4 a G8. El estado final de cada una es la columna Estado de la matriz.")
 w("- La respuesta al riesgo de todas es Mitigar (va entre corchetes al inicio de la mitigación). Las que este proyecto "
   "no corrige lo dicen en su texto y en la columna Estado de la matriz.")
 w("- Para abrir el modelo: Threat Dragon → «Open an existing threat model» → `nodegoat.json`. Cada amenaza lleva su "
@@ -145,11 +145,12 @@ w("")
 w("## Matriz de trazabilidad\n")
 w("Amenaza → requisito ASVS → control del pipeline que lo verifica → estado. El estado es uno de tres:\n")
 w("- **corregida en G#**: el PR de ese grupo corrige el hallazgo que origina la amenaza. El estado verificado, con los "
-  "runs de antes y después, se documenta en security/remediacion.md (se agrega en G14); si un grupo se descarta, su fila pasa a «línea base».")
+  "runs de antes y después, se documenta en security/remediacion.md.")
 w("- **línea base**: la amenaza se conoce y no se corrige en este proyecto. Queda como excepción documentada en la "
-  "línea base del pipeline o del diseño, y es caso del plan de pentest.")
+  "línea base del pipeline o del diseño, y es caso del plan de pentest. Aquí están también las amenazas de H6, H7 y "
+  "H8, cuyas correcciones (G10, G11 y G12 del plan) no se implementaron.")
 w("- **pentest**: ninguna herramienta del pipeline la detecta; se verifica en el plan de pentest "
-  "(security/pentest-plan.md, que se agrega en G9).\n")
+  "(security/pentest-plan.md).\n")
 w("| ID | Amenaza | Requisito ASVS 4.0.3 | Control del pipeline que lo verifica | Hallazgo | Estado | Nota |")
 w("|---|---|---|---|---|---|---|")
 for a in A:
@@ -158,18 +159,18 @@ for a in A:
 w("")
 
 w("## Hallazgos H1 a H8\n")
-w("Cada hallazgo que el proyecto corrige está trazado a la amenaza que lo origina. «Parcial» indica que la corrección "
-  "solo reduce otra amenaza que sigue abierta.\n")
-w("| Hallazgo | Grupo | Qué corrige | Amenazas |")
+w("Cada hallazgo está trazado a la amenaza que lo origina. H1 a H5 se corrigieron (PR #2 a #6); H6, H7 y H8 no se "
+  "corrigieron y no tienen grupo. «Parcial» indica que la corrección solo reduce otra amenaza que sigue abierta.\n")
+w("| Hallazgo | Grupo | Debilidad | Amenazas |")
 w("|---|---|---|---|")
 H = [("H1", "G4", "Imagen base `node:12-alpine` sin soporte ni digest, sin HEALTHCHECK, con npm y yarn en runtime"),
      ("H2", "G5", "`eval` sobre `req.body` en las contribuciones"),
      ("H3", "G6", "Secretos embebidos: llave privada, `cookieSecret`, `cryptoKey` y `zapApiKey`"),
      ("H4", "G7", "Dependencia `forever`, sin uso, con una cadena de vulnerabilidades críticas"),
      ("H5", "G8", "Cabeceras de seguridad ausentes y cookie de sesión sin `SameSite`"),
-     ("H6", "G10", "`$where` con el `threshold` interpolado en allocations"),
-     ("H7", "G11", "Open redirect en `/learn`"),
-     ("H8", "G12", "`marked@0.3.5` y críticos transitivos corregibles dentro de semver")]
+     ("H6", None, "`$where` con el `threshold` interpolado en allocations"),
+     ("H7", None, "Open redirect en `/learn`"),
+     ("H8", None, "`marked@0.3.5` y críticos transitivos corregibles dentro de semver")]
 cubiertos = set()
 for h, g, que in H:
     ams = []
@@ -181,9 +182,14 @@ for h, g, que in H:
     assert ams, f"{h} sin amenaza"
     # la amenaza completa tiene que apuntar al grupo del hallazgo
     for a in A:
-        if h in re.findall(r"H\d", a["hallazgo"]) and "parcial" not in a["hallazgo"]:
+        if g and h in re.findall(r"H\d", a["hallazgo"]) and "parcial" not in a["hallazgo"]:
             assert g in re.findall(r"G\d+", a["traza"]), (h, g, a["id"], a["traza"])
-    w(f"| {h} | {g} | {que} | {', '.join(ams)} |")
+    # un hallazgo sin corregir no puede dejar una amenaza «corregida» solo por él
+    if not g:
+        for a in A:
+            if re.findall(r"H\d", a["hallazgo"]) == [h]:
+                assert not a["traza"].startswith("corregida"), (h, a["id"], a["traza"])
+    w(f"| {h} | {g or '— (sin corregir)'} | {que} | {', '.join(ams)} |")
 assert cubiertos == {h for h, _, _ in H}
 w("")
 

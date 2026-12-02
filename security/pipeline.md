@@ -41,7 +41,7 @@ y los SHA de las acciones con `gh api repos/<owner>/<repo>/git/ref/tags/<tag>`.
 | SBOM | Syft | 1.57.2 | CycloneDX desde `package-lock.json`; ya excluye devDependencies (sin `cypress`) |
 | Vulnerabilidades | Grype | 0.122.1 | Consume el SBOM y el VEX OpenVEX |
 | Licencias | Grant | 0.8.0 | Mismo SBOM; lee las licencias declaradas por Syft |
-| IaC | Checkov | 3.4.14 | Dockerfile y Ansible con una sola herramienta |
+| IaC | Checkov | 3.4.14 | Dockerfile, y Ansible si se añade un playbook, con una sola herramienta |
 | Imagen | Trivy | 0.77.0 | Escanea el tar de la imagen construida (`--input`) |
 | DAST | OWASP ZAP | 2.17.1 (`stable` tenía el mismo digest) | Baseline como gate y Automation Framework para el escaneo autenticado |
 
@@ -62,7 +62,10 @@ v7.0.2, `actions/download-artifact` v8.0.2 y `actions/setup-node` v7.1.0 (Node 2
   no revisada (MPL, CC-BY…). Decisión y alternativa descartada (`trivy fs --scanners license`) en el ADR
   [`licencias-lista-permitida-grant`](../docs/decisions/2026-12-02-licencias-lista-permitida-grant.md).
   `require-license: false` porque el lockfile solo declara licencia en 67 de los 384 paquetes del SBOM
-  (`security/reportes/antes/grant.json`: 317 `unlicensed`).
+  (`security/reportes/antes/grant.json`: 317 `unlicensed`). **Limitación vigente:** esas 67 licencias
+  eran de paquetes incluidos dentro de una dependencia de `forever`; al quitarla (PR #5), 126 de los 127
+  paquetes del SBOM quedan sin licencia declarada y el gate pasa sin evaluar licencias de terceros. Para
+  que las evalúe, el SBOM debe generarse con las dependencias instaladas (próximo paso del proyecto).
 - **Checkov**: con varias salidas, `--output-file-path` recibe un archivo por salida
   (`console,reportes/results_json.json`); con un directorio falla con `IsADirectoryError`. Se añaden
   `--quiet --compact` para que el log muestre solo los checks fallidos.
@@ -143,8 +146,8 @@ docker run --rm "${CA[@]}" -v "$PWD:/src" -w /src "$(img SEMGREP_IMG)" semgrep s
 docker run --rm -v "$PWD:/src" -w /src "$(img SEMGREP_IMG)" semgrep --test --config .semgrep/nodegoat.yml .semgrep/nodegoat.js
 docker run --rm "${CA[@]}" -v "$PWD:/src" -w /src -e BASE_SHA="$(git merge-base HEAD origin/main)" "$(img SEMGREP_IMG)" sh -c 'git config --global --add safe.directory /src && semgrep scan --config p/default --config p/owasp-top-ten --config .semgrep/ --metrics=off --severity ERROR --error --baseline-commit "$BASE_SHA"'
 # 2b. sast: pruebas de propiedades (Node 18 o superior; detrás de un proxy con inspección TLS, NODE_EXTRA_CA_CERTS="$EXTRA_CA_BUNDLE")
-npm install --prefix "$TMPDIR/fc" --ignore-scripts fast-check@4.11.0
-NODE_PATH="$TMPDIR/fc/node_modules" node --test test/security/validate.prop.test.js
+npm install --prefix "${TMPDIR:-/tmp}/fc" --ignore-scripts fast-check@4.11.0
+NODE_PATH="${TMPDIR:-/tmp}/fc/node_modules" node --test test/security/validate.prop.test.js
 # 3. sca
 docker run --rm "${CA[@]}" -v "$PWD:/src" -w /src "$(img SYFT_IMG)" scan dir:/src --exclude './security/**' --exclude './reportes/**' --exclude './.semgrep/**' -o cyclonedx-json=reportes/sbom.cdx.json
 docker run --rm "${CA[@]}" -v "$PWD:/src" -w /src "$(img GRYPE_IMG)" sbom:reportes/sbom.cdx.json -c .grype.yaml --vex security/vex/nodegoat.openvex.json --only-fixed --fail-on critical

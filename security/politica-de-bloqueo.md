@@ -14,7 +14,7 @@ informativo para pasar.
 | SAST (`sast`, Semgrep) | hallazgo **nuevo** de severidad ERROR respecto del commit base del PR; regla propia de `.semgrep/` que no pasa su test | hallazgos WARNING/INFO y los ERROR ya presentes en la base (quedan en `semgrep.sarif`) | `--baseline-commit` = SHA base del PR (sin archivo) | No hay lista de excepciones: se corrige el código. Un falso positivo se discute en el PR y se ajusta la regla propia con su fixture |
 | SCA vulnerabilidades (`sca`, Grype) | CRITICAL **con corrección disponible** (`--only-fixed --fail-on critical`) que no esté en `.grype.yaml` ni marcado `not_affected` en el VEX | todo lo demás (HIGH, sin corrección, etc.) queda en `grype.json` | `.grype.yaml` (vulnerabilidad + paquete exacto + `reason`) y `security/vex/nodegoat.openvex.json` | PR que añade la entrada con justificación y grupo destino, o una declaración VEX con análisis de alcanzabilidad |
 | SCA licencias (`sca`, Grant) | licencia detectada fuera de la **lista permitida** (MIT, ISC, Apache-2.0, BSD-2/3-Clause, 0BSD, CC0-1.0, Unlicense): GPL, LGPL, AGPL, SSPL y también cualquier otra no revisada (MPL, CC-BY…). Grant 0.8 no admite lista de rechazo (ADR `licencias-lista-permitida-grant`) | paquetes sin licencia declarada en el lockfile: no bloquean (en el run "antes", 317 de 384; solo se evalúan 67. Tras G7, 126 de 127: las 66 entradas de runtime del lockfile con campo `license` eran de la cadena de `forever`, y solo queda con licencia la propia app, que está exceptuada) | `ignore-packages` de `.grant.yaml` | PR que añade el paquete (o la licencia a `allow`) con justificación |
-| IaC (`iac`, Checkov) | check fallido sobre `infra/` (Dockerfile, Ansible) que no esté en `soft-fail-on` | checks en `soft-fail-on` (buenas prácticas menores) | `skip-check` de `.checkov.yaml` (deuda con plan y grupo) | PR que añade el ID con comentario; `skip-check` solo para deuda con destino |
+| IaC (`iac`, Checkov) | check fallido sobre `infra/` (Dockerfile; el framework `ansible` está habilitado, pero el repo no tiene playbooks) que no esté en `soft-fail-on` | checks en `soft-fail-on` (buenas prácticas menores) | `skip-check` de `.checkov.yaml` (deuda con plan y grupo) | PR que añade el ID con comentario; `skip-check` solo para deuda con destino |
 | Imagen (`iac`, Trivy) | HIGH o CRITICAL **con corrección** en paquetes del SO de la imagen construida | librerías npm y secretos de la imagen (en `trivy-image.json`; las librerías las bloquea Grype y los secretos Gitleaks) | `.trivyignore.yaml` (`id` + `statement`) y el mismo VEX | PR que añade la entrada con `statement` |
 | DAST (`dast`, ZAP) | prueba de humo de login rota; alerta del baseline cuya regla está en FAIL en `.zap/rules.tsv`; ZAP AF que no verifica el login de `user1` (pruebas `stats.auth.success` y `stats.auth.state.loggedin` del plan → `zap.sh` sale con 1) o que no llega a `/profile` | reglas en WARN (`-I`), incluidas las reglas nuevas que ZAP incorpora al actualizar complementos (no están en `rules.tsv` → WARN); las alertas del AF autenticado (solo reporte) | `.zap/rules.tsv` (WARN/IGNORE con comentario; criterio en el ADR `zap-reglas-que-disparan-en-warn`) | PR que pasa una regla a WARN con justificación; las correcciones la devuelven a FAIL |
 
@@ -34,6 +34,8 @@ Salen de la calibración del PR de G1 (líneas base calibradas con los mismos co
 contrastadas una a una con los artefactos de los runs "antes", copiados en `security/reportes/antes/`).
 Las de Trivy salen del reporte de la imagen construida en el PR de G4 (base `node:22-alpine`, Alpine 3.24.4),
 no de G1: ver el ADR [`imagen-base-node22-alpine`](../docs/decisions/2026-12-02-imagen-base-node22-alpine.md).
+
+Los destinos G10, G11 y G12 son grupos del plan que no se implementaron en esta entrega (ADR [`alcance-cinco-correcciones`](../docs/decisions/2026-12-02-alcance-cinco-correcciones.md)): esas entradas siguen abiertas y son los primeros próximos pasos.
 
 | Herramienta | Entrada | Justificación | Destino |
 |---|---|---|---|
@@ -91,6 +93,13 @@ el contenido de la llave privada de demo; el resto de los archivos son los artef
 SBOM versionado: `security/sbom/nodegoat.cdx.json`. Se regenera con el mismo comando e imagen fijada del paso
 de Syft del job `sca` cada vez que cambian las dependencias; ahora refleja el árbol sin `forever` (108 entradas
 eliminadas del lockfile y 230 que quedan solo como dependencias de desarrollo, fuera del SBOM de runtime).
+
+## Evidencia de que los gates bloquean
+
+Dos pull requests que **no se mergean** introducen hallazgos a propósito sobre `main` y quedan en rojo:
+
+- [PR #7](https://github.com/Esaban17/NodeGoat/pull/7): `eval(req.query.x)`, una llave RSA desechable y `lodash@4.17.4` → `secretos`, `sast` y `sca` en rojo ([run 46957303897](https://github.com/Esaban17/NodeGoat/actions/runs/46957303897)); `build`, `iac` y `dast` no llegan a ejecutarse.
+- [PR #9](https://github.com/Esaban17/NodeGoat/pull/9): `USER root` en la imagen → `sast` en rojo ([run 46970278894](https://github.com/Esaban17/NodeGoat/actions/runs/46970278894)); y sin `app.disable("x-powered-by")` → solo `dast` en rojo, por la regla 10037 ([run 46972325261](https://github.com/Esaban17/NodeGoat/actions/runs/46972325261)).
 
 ## Limitaciones conocidas
 

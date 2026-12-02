@@ -1,0 +1,27 @@
+/* Documento técnico: tamaño carta, compacto para caber en 15 a 25 páginas. */
+@page { size: Letter; margin: 13mm 12mm 15mm 12mm;
+  @bottom-center { content: "Proyecto final · Desarrollo seguro de NodeGoat · página " counter(page); font: 7pt Helvetica, Arial, sans-serif; color: #666; } }
+@page :first { @bottom-center { content: ""; } }
+html { font: 8.2pt/1.24 Helvetica, Arial, sans-serif; color: #1a1a1a; }
+body { margin: 0; }
+header#title-block-header { display: none; }
+h1 { font-size: 14pt; color: #0b3d6b; border-bottom: 1.5px solid #0b3d6b; padding-bottom: 2px; margin: 12px 0 6px; break-after: avoid; }
+h2 { font-size: 10.5pt; color: #0b3d6b; margin: 9px 0 3px; break-after: avoid; }
+h3 { font-size: 9pt; margin: 7px 0 2px; break-after: avoid; }
+h4, h5 { font-size: 8.4pt; margin: 5px 0 2px; break-after: avoid; }
+p { margin: 3px 0; } ul, ol { margin: 3px 0; padding-left: 16px; } li { margin: 1px 0; }
+a { color: #0b3d6b; text-decoration: none; word-break: break-all; }
+code { font: 7.2pt Menlo, Consolas, monospace; background: #f2f4f6; padding: 0 2px; overflow-wrap: anywhere; }
+pre { background: #f2f4f6; padding: 4px 6px; margin: 4px 0; overflow: hidden; } pre code { background: none; white-space: pre-wrap; }
+table { border-collapse: collapse; width: 100%; margin: 4px 0 6px; font-size: 6.7pt; line-height: 1.15; }
+th, td { border: 0.6px solid #b9c0c7; padding: 1.5px 3px; vertical-align: top; text-align: left; overflow-wrap: anywhere; }
+th { background: #e6edf4; }
+td code, th code { font-size: 6.2pt; }
+img { max-width: 100%; max-height: 100mm; display: block; margin: 3px auto; }
+figure { margin: 4px 0; text-align: center; } figcaption { font-size: 7pt; color: #555; }
+img.captura { display: inline-block; max-width: 49%; max-height: 45mm; margin: 2px 0; border: 0.6px solid #b9c0c7; vertical-align: top; }
+.pendiente { border: 1px dashed #b45309; background: #fff7ed; color: #92400e; padding: 5px 8px; margin: 5px 0; font-size: 7.6pt; }
+nav#TOC { break-after: page; } nav#TOC ul { list-style: none; padding-left: 0; font-size: 9.5pt; line-height: 1.9; }
+.portada { height: 232mm; display: flex; flex-direction: column; justify-content: center; text-align: center; font-size: 12pt; break-after: page; }
+.portada h1 { break-before: auto; border: none; font-size: 24pt; margin: 14mm 0 4mm; }
+.portada h2 { font-size: 13pt; color: #333; margin-bottom: 16mm; }

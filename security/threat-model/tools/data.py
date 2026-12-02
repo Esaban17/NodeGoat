@@ -64,7 +64,7 @@ def riesgo(impacto, prob):
 # navegador o curl. Media: necesita una condición más (víctima con sesión, posición en la red, otra
 # falla). Baja: necesita acceso privilegiado o encadenar varias condiciones. Se califica la app como la
 # describe el DFD (expuesta a sus usuarios), no por correr solo en local.
-# Todas las amenazas están Open: el modelo describe el commit base c5cb68a, antes de G4–G12.
+# Todas las amenazas están Open: el modelo describe el commit base c5cb68a, antes de G4–G8. H6, H7 y H8 no se corrigieron (ADR alcance-cinco-correcciones).
 AMENAZAS = [
     # ------------------------------------------------------------ S · Suplantación
     dict(id="AM-01", elem="SES", stride="Spoofing",
@@ -106,9 +106,10 @@ AMENAZAS = [
                    "legítimo apunta a Khan Academy (`app/views/layout.html:62`).",
          impacto="Medio", prob="Media", respuesta="Mitigar",
          mitigacion="Redirigir solo a destinos de una lista de permitidos (hoy un único enlace, el de Khan "
-                    "Academy) y mandar cualquier otra URL a `/dashboard`: `safeRedirect()` en G11 (H7).",
+                    "Academy) y mandar cualquier otra URL a `/dashboard` (H7). No se corrige en este proyecto: queda "
+                    "como excepción documentada (regla 10028 de ZAP en WARN) y como caso del pentest.",
          estado="Open", asvs=["V5.1.5"], control="SAST",
-         hallazgo="H7", traza="corregida en G11",
+         hallazgo="H7", traza="línea base",
          verifica="`sast`: `express-open-redirect` (`p/owasp-top-ten`) y regla propia "
                   "`nodegoat-open-redirect-request` (esperado)"),
     # ------------------------------------------------------------ T · Manipulación
@@ -137,13 +138,12 @@ AMENAZAS = [
                    "(`app/data/allocations-dao.js:63-76`).",
          impacto="Alto", prob="Alta", respuesta="Mitigar",
          mitigacion="Validar el umbral con `toThreshold()` (entero de 0 a 99) y consultar con "
-                    "`{userId, stocks: {$gt: n}}`, sin `$where` (G10, H6). La corrección añade al pipeline "
-                    "pruebas de propiedades de `toThreshold()`; la regla propia "
-                    "`nodegoat-mongo-where-interpolation` sigue como control.",
+                    "`{userId, stocks: {$gt: n}}`, sin `$where` (H6). No se corrige en este proyecto: la regla "
+                    "propia `nodegoat-mongo-where-interpolation` lo mantiene visible en el SAST y es caso "
+                    "del pentest.",
          estado="Open", asvs=["V5.3.4"], control="SAST",
-         hallazgo="H6", traza="corregida en G10",
-         verifica="`sast`: regla propia `nodegoat-mongo-where-interpolation` (esperado) y pruebas de "
-                  "propiedades de `toThreshold()`"),
+         hallazgo="H6", traza="línea base",
+         verifica="`sast`: regla propia `nodegoat-mongo-where-interpolation` (esperado)"),
     dict(id="AM-06", elem="SWG", stride="Tampering",
          titulo="XSS almacenado en los memos",
          escenario="Un usuario guarda un memo con Markdown que evade el `sanitize` de marked 0.3.5 "
@@ -154,13 +154,12 @@ AMENAZAS = [
                    "cualquier usuario autenticado.",
          impacto="Alto", prob="Media", respuesta="Mitigar",
          mitigacion="Activar `autoescape` en Swig y marcar con `safe` solo la salida de `marked`; actualizar "
-                    "`marked` dentro de semver, a 0.3.19 (G12, H8). En este proyecto solo se actualiza "
-                    "`marked`: `autoescape: false` queda como excepción documentada y se prueba en el "
-                    "pentest.",
+                    "`marked` dentro de semver, a 0.3.19 (H8). Ninguna de las dos se hace en este proyecto: "
+                    "quedan como excepción documentada y se prueban en el pentest.",
          estado="Open", asvs=["V5.3.3", "V14.2.1"], control="revisión manual / pentest + SCA",
          hallazgo="H8 (parcial)", traza="línea base",
          verifica="Revisión manual / pentest (V5.3.3); `sca` para `marked@0.3.5` (V14.2.1)",
-         nota="G12 solo reduce el vector de `marked`; `autoescape: false` (`server.js:137`) sigue"),
+         nota="`marked` sigue en 0.3.5 y `autoescape: false` (`server.js:137`) sigue"),
     dict(id="AM-07", elem="F03", stride="Tampering",
          titulo="CSRF: acciones autenticadas desde otro sitio",
          escenario="Una página del atacante envía un formulario oculto a `POST /profile`, `/contributions`, "
@@ -352,13 +351,14 @@ AMENAZAS = [
                    "`artifacts/db-reset.js:79-81`).",
          impacto="Alto", prob="Alta", respuesta="Mitigar",
          mitigacion="Eliminar las dos vías de ejecución de código: `toPercent()` en G5 (H2) y "
-                    "`toThreshold()` con `$gt` en G10 (H6). Cada corrección añade al pipeline las pruebas de "
-                    "propiedades de su función; las reglas propias `nodegoat-eval-request` y "
-                    "`nodegoat-mongo-where-interpolation` siguen como control.",
+                    "`toThreshold()` con `$gt` (H6). El proyecto corrige la primera, con pruebas de "
+                    "propiedades en el pipeline; la del `$where` no se corrige. Las reglas propias "
+                    "`nodegoat-eval-request` y `nodegoat-mongo-where-interpolation` siguen como control.",
          estado="Open", asvs=["V5.2.4", "V5.3.4"], control="SAST",
-         hallazgo="H2, H6", traza="corregida en G5 y G10",
+         hallazgo="H2 (parcial), H6", traza="línea base",
          verifica="`sast`: `nodegoat-eval-request` y `nodegoat-mongo-where-interpolation` (esperado) y "
-                  "pruebas de propiedades"),
+                  "pruebas de propiedades de `toPercent()`",
+         nota="G5 quita la vía del `eval` (H2); la del `$where` (H6) sigue abierta"),
     # ------------------------------------------------------------ E · Elevación de privilegios
     dict(id="AM-19", elem="BIZ", stride="Elevation of privilege",
          titulo="/benefits sin comprobar el rol de administrador",
@@ -410,15 +410,16 @@ AMENAZAS = [
                    "nconf) pero solo lo usa `Procfile:1`: no es alcanzable por HTTP.",
          impacto="Alto", prob="Media", respuesta="Mitigar",
          mitigacion="Quitar `forever` y cambiar el `Procfile` a `node server.js` (G7, H4); actualizar dentro "
-                    "de semver las dependencias de runtime con `npm audit fix --omit=dev` (G12, H8; `marked` "
-                    "se detalla en AM-06). `swig` no tiene corrección y se declara `not_affected` en el VEX; "
+                    "de semver las dependencias de runtime con `npm audit fix --omit=dev` (H8, que este proyecto "
+                    "no hace; `marked` se detalla en AM-06). `swig` no tiene corrección y se declara `not_affected` en el VEX; "
                     "`bson` y `mongodb@2` quedan como excepción documentada, con plan de migrar el driver.",
          estado="Open", asvs=["V14.2.1"], control="SCA",
-         hallazgo="H4, H8", traza="corregida en G7 y G12",
+         hallazgo="H4, H8", traza="corregida en G7",
          verifica="`sca`: gate de Grype (`--fail-on critical --only-fixed`) sobre el SBOM de las dependencias "
                   "npm, y Dependabot (PR semanales de npm); `iac`: el reporte completo de Trivy sobre la imagen "
                   "también lista las librerías npm, pero su gate solo cubre paquetes del SO (`--pkg-types os`)",
-         nota="Residual: `swig` (VEX) y `bson`/`mongodb@2` (plan: migrar el driver) quedan en la línea base"),
+         nota="Solo `forever` (H4). Residual en la línea base: las dependencias de H8, `swig` (VEX) y "
+              "`bson`/`mongodb@2` (plan: migrar el driver)"),
 ]
 
 # Comprobaciones locales: si algo no cuadra, falla al importar en vez de escribir un modelo roto.

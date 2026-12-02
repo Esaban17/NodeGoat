@@ -1,6 +1,6 @@
 # IaC: Dockerfile y docker-compose en `infra/`, playbook Ansible de endurecimiento, escaneados con Checkov
 
-- **Estado**: Aceptada
+- **Estado**: Aceptada; el playbook de `infra/ansible/` (G13) no se implementó: ver [2026-12-02-alcance-cinco-correcciones.md](./2026-12-02-alcance-cinco-correcciones.md)
 - **Fecha**: 2026-12-02
 - **Feature / PR**: ssdlc-nodegoat · (PR G1, G4 y G13)
 - **Decidió**: flujo (spec aprobado)
