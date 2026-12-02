@@ -1,8 +1,14 @@
-infra/Dockerfile
-infra/docker-compose.yml
 .dockerignore
 .git
 .github
 .gitignore
+.semgrep
+.zap
+docs
+infra
+node_modules
 reportes
+security
+test
 imagen.tar
+*.md
