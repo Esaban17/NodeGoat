@@ -386,6 +386,7 @@ Las decisiones con alternativas reales tienen su ADR en `docs/decisions/`:
 | `2026-12-02-imagen-base-node22-alpine.md` | Propuesta | node:22-alpine por digest, sin npm en runtime; respaldo documentado con node:12 |
 | `2026-12-02-pdf-pandoc-chrome.md` | Propuesta | PDF generado con pandoc y Chrome headless desde los markdown |
 | `2026-12-02-eliminar-workflows-heredados.md` | Propuesta | Se borran `e2e-test.yml` y `lint.yml` |
+| `2026-12-02-minimist-via-swig-excepcion.md` | Aceptada (equipo) | minimist 0.0.10 (vía swig → optimist) queda como excepción en `.grype.yaml`; enmienda G7-AC2 |
 
 Decisiones menores, sin ADR propio:
 
@@ -790,7 +791,7 @@ Reglas que aplican a todos los hallazgos:
 - **Riesgo:** —
 - **Criterios de aceptación:**
   - G7-AC1 `[E2E]` `sca` en verde sin las entradas de la cadena de `forever`.
-  - G7-AC2 `[E2E]` El SBOM del PR no contiene `forever`, `flatiron`, `nconf`, `optimist` ni `broadway`, y el número de CRITICAL en `grype.json` baja respecto del "antes". El PR cita los dos números.
+  - G7-AC2 `[E2E]` El SBOM del PR no contiene `forever`, `flatiron`, `nconf`, `optimist` ni `broadway`, y el número de CRITICAL en `grype.json` baja respecto del "antes". El PR cita los dos números. *Enmienda (2026-12-02):* se exceptúan `optimist@0.6.1` y `minimist@0.0.10`, que no llegan por `forever` sino por `swig@1.4.2` (dependencia de runtime) y siguen en el SBOM; GHSA-xvch-5gv4-984h en `minimist@0.0.10` queda como excepción en `.grype.yaml` (ADR [minimist-via-swig-excepcion](../../decisions/2026-12-02-minimist-via-swig-excepcion.md)).
   - G7-AC3 `[E2E]` E2E local: FM-01 pasa con la imagen reconstruida.
   - G7-AC4 El diff del lockfile solo elimina paquetes; no sube la versión de ningún otro.
 

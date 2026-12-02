@@ -1,39 +1,13 @@
 # Línea base SCA de Grype (ADR gates-trinquete-con-linea-base).
 # Gate: CRITICAL con corrección disponible (--only-fixed --fail-on critical) que no esté aquí ni en el VEX.
 # Cada entrada: vulnerabilidad + paquete exacto, con su justificación y su destino (grupo que la resuelve).
-# Solo decrece: G7 y G12 quitan entradas. Origen: reporte grype.json del run "antes" (security/reportes/antes/).
+# Solo decrece: G7 quitó las 9 entradas que dejaron de aplicar al quitar `forever`; G12 quita las suyas.
+# Origen: reporte grype.json del run "antes" (security/reportes/antes/).
 ignore:
-  # --- Cadena de `forever` (package.json:15, sin uso en el código; solo el Procfile) → deuda → G7 ---
+  # --- Excepción: llega por swig (ADR 2026-12-02-minimist-via-swig-excepcion) ---
   - vulnerability: GHSA-xvch-5gv4-984h   # minimist prototype pollution
-    package: { name: minimist, version: 0.0.8, type: npm }
-    reason: "Transitiva de forever (sin uso en runtime). Deuda → G7 (quitar forever)."
-  - vulnerability: GHSA-xvch-5gv4-984h
-    package: { name: minimist, version: 1.2.0, type: npm }
-    reason: "Transitiva de forever. Deuda → G7."
-  - vulnerability: GHSA-xvch-5gv4-984h
-    package: { name: minimist, version: 1.2.5, type: npm }
-    reason: "Transitiva de forever. Deuda → G7."
-  - vulnerability: GHSA-xvch-5gv4-984h
     package: { name: minimist, version: 0.0.10, type: npm }
-    reason: "Llega por forever y también por swig (optimist). Deuda → G7; si sigue tras quitar forever, queda como excepción de swig (sin corrección) y G7 lo documenta."
-  - vulnerability: GHSA-fhjf-83wg-r2j9   # mixin-deep prototype pollution
-    package: { name: mixin-deep, version: 1.3.1, type: npm }
-    reason: "Transitiva de forever. Deuda → G7."
-  - vulnerability: GHSA-4g88-fppr-53pp   # set-value prototype pollution
-    package: { name: set-value, version: 0.4.3, type: npm }
-    reason: "Transitiva de forever. Deuda → G7."
-  - vulnerability: GHSA-4g88-fppr-53pp
-    package: { name: set-value, version: 2.0.0, type: npm }
-    reason: "Transitiva de forever. Deuda → G7."
-  - vulnerability: GHSA-8r6j-v8pm-fqw3   # fsevents (binario remoto)
-    package: { name: fsevents, version: 1.2.9, type: npm }
-    reason: "Transitiva opcional de forever (solo macOS). Deuda → G7."
-  - vulnerability: GHSA-xv2f-5jw4-v95m
-    package: { name: fsevents, version: 1.2.9, type: npm }
-    reason: "Transitiva opcional de forever (solo macOS). Deuda → G7."
-  - vulnerability: GHSA-23hp-3jrh-7fpw   # tar
-    package: { name: tar, version: 4.4.8, type: npm }
-    reason: "Transitiva de forever (vía fsevents/node-pre-gyp). Deuda → G7."
+    reason: "Excepción: swig@1.4.2 → optimist@0.6.1 → minimist@0.0.10. En swig solo bin/swig.js:5 hace require('optimist') (CLI); main es index → lib/swig, y la app usa swig solo como motor de plantillas (server.js:9, :116, :135), así que el código vulnerable no se carga en runtime. Se revisa al migrar el motor de plantillas (ADR 2026-12-02-minimist-via-swig-excepcion)."
   # --- Dependencias de runtime con corrección dentro de semver → deuda → G12 ---
   - vulnerability: GHSA-cf4h-3jhx-xvhq   # underscore arbitrary code execution (template)
     package: { name: underscore, version: 1.9.1, type: npm }
