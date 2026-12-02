@@ -1,2 +1,10 @@
 # Línea base de secretos (gitleaks dir). Formato: <archivo>:<regla>:<línea>
 # Cada entrada lleva encima su justificación y su destino. Solo decrece (ADR gates-trinquete).
+# Origen: gitleaks.json del run "antes" (security/reportes/antes/).
+
+# Llave privada RSA del certificado autofirmado de demo (vencido en 2016); sin uso: server.js:18-28 está comentado. Deuda → G6 (borrar artifacts/cert/).
+/src/artifacts/cert/server.key:private-key:1
+# zapApiKey fija del entorno development (config/env/development.js:6), solo para pruebas de regresión con ZAP. Deuda → G6 (process.env.ZAP_API_KEY).
+/src/config/env/development.js:generic-api-key:6
+# zapApiKey fija del entorno test (config/env/test.js:6). Deuda → G6 (process.env.ZAP_API_KEY).
+/src/config/env/test.js:generic-api-key:6
