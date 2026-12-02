@@ -33,8 +33,6 @@ contrastadas una a una con los artefactos de los runs "antes", copiados en `secu
 
 | Herramienta | Entrada | Justificación | Destino |
 |---|---|---|---|
-| Gitleaks | `artifacts/cert/server.key:private-key:1` | llave de un certificado autofirmado de demo, vencido en 2016 y sin uso (`server.js:18-28` comentado) | G6 |
-| Gitleaks | `config/env/development.js:generic-api-key:6`, `config/env/test.js:generic-api-key:6` | `zapApiKey` fija para pruebas de regresión con ZAP | G6 |
 | Grype | GHSA-xvch-5gv4-984h (minimist 0.0.8, 1.2.0, 1.2.5, 0.0.10), GHSA-fhjf-83wg-r2j9 (mixin-deep 1.3.1), GHSA-4g88-fppr-53pp (set-value 0.4.3, 2.0.0), GHSA-8r6j-v8pm-fqw3 y GHSA-xv2f-5jw4-v95m (fsevents 1.2.9), GHSA-23hp-3jrh-7fpw (tar 4.4.8) | cadena transitiva de `forever`, que no usa el código (solo el `Procfile`); minimist 0.0.10 llega también por swig | G7 |
 | Grype | GHSA-cf4h-3jhx-xvhq (underscore 1.9.1), GHSA-jqcg-44mw-7w3h (proxy-addr 2.0.4) | corrección dentro de semver | G12 |
 | Grype | GHSA-v8w9-2789-6hhr (bson 1.0.9) | requiere salto mayor de `mongodb@2.2.36`; tiene alcance real (body parser JSON), no es candidato a VEX | excepción; G12 evalúa `overrides` de bson 1.1.x, si no, plan "migrar el driver" |
@@ -93,6 +91,16 @@ SBOM versionado: `security/sbom/nodegoat.cdx.json` (el `sbom.cdx.json` que gener
 - **Gitleaks en modo `dir`** escanea el árbol del PR, no el historial: no ve un secreto que se agregó y se
   borró dentro del mismo PR, ni la llave de 2016 que seguirá en el historial después de G6 (la historia no
   se reescribe). Se compensa con el secret scanning y la push protection de GitHub (pendiente manual P5).
+- **Secretos retirados en G6 (riesgo aceptado del historial):** G6 borró `artifacts/cert/` (llave privada RSA
+  y certificado) y sacó del código `zapApiKey`, `cookieSecret` y `cryptoKey`: ahora vienen de `ZAP_API_KEY`,
+  `COOKIE_SECRET` y `CRYPTO_KEY` (si faltan, `zapApiKey` queda vacía y los otros dos son aleatorios por
+  proceso; ningún valor fijo queda en la configuración) y `.gitleaksignore` quedó sin entradas. El tutorial
+  sigue mostrando valores de ejemplo como texto (p. ej. un `cryptoKey` en `app/views/tutorial/a6.html:83`):
+  no son configuración y nada los usa. Los valores viejos siguen en el historial de git. Se acepta porque la
+  llave es de un certificado autofirmado de demo, vencido el 2016-04-24 y sin uso (`server.js:18-28`
+  comentado), y los otros valores eran de ejemplo, públicos en el NodeGoat original, y no protegen nada
+  desplegado. La historia no se reescribe (ADR `gates-trinquete-con-linea-base`); un despliegue real define
+  sus propios `COOKIE_SECRET` y `CRYPTO_KEY`.
 - **Allowlist de rutas** de Gitleaks: solo `security/reportes/` y `security/sbom/`, porque son salidas de
   escáneres (redactadas: Gitleaks y Trivy ocultan el valor, y el fragmento de la llave de demo se redactó en
   la copia del SARIF) que se reescriben en varios grupos; un fingerprint por línea no

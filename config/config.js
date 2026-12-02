@@ -10,6 +10,8 @@ const envConf = require(path.resolve(__dirname + "/../config/env/" + finalEnv.to
 const config = { ...allConf, ...envConf };
 
 console.log(`Current Config:`);
-console.log(util.inspect(config, false, null));
+// Los secretos no se escriben en los logs.
+// Todo secreto nuevo de la configuración debe agregarse a esta lista de campos redactados.
+console.log(util.inspect({ ...config, cookieSecret: "[redacted]", cryptoKey: "[redacted]", zapApiKey: "[redacted]" }, false, null));
 
 module.exports = config;
