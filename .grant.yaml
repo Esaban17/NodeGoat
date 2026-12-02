@@ -15,4 +15,8 @@ allow:
 require-license: false
 require-known-license: false
 # Excepciones (línea base): paquete con licencia fuera de `allow`, con justificación y destino.
-ignore-packages: []
+ignore-packages:
+  # owasp-nodejs-goat 1.3.0 es la propia app: package.json:64 declara "Apache 2.0" (Apache-2.0 sin
+  # formato SPDX), que Grant no reconoce. No es una dependencia de terceros. Excepción; se resuelve
+  # cambiando el campo a "Apache-2.0" en un PR que toque package.json (G7 o G12).
+  - owasp-nodejs-goat
