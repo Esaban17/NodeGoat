@@ -68,7 +68,7 @@ MongoClient.connect(db, (err, db) => {
     // Written by hand instead of with helmet: the installed helmet 2.3.0 pulls in helmet-csp 1.2.2, which is
     // affected by GHSA-c3m8-x3cg-qm2c. CSP stays off (the views use inline scripts) and HSTS needs HTTPS.
     // Registered before favicon and express.static so every response gets them.
-    app.disable("x-powered-by");
+    // EVIDENCIA (este PR no se mergea): se quita la llamada que desactivaba X-Powered-By; la cabecera vuelve.
     app.use((req, res, next) => {
         res.setHeader("X-Content-Type-Options", "nosniff");
         res.setHeader("X-Frame-Options", "DENY");
