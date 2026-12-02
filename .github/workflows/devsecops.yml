@@ -184,6 +184,14 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: imagen
+      - name: Descargar la imagen de ZAP (reintenta si el registro falla; no es un gate)
+        run: |
+          for intento in 1 2 3; do
+            if docker pull -q "$ZAP_IMG"; then exit 0; fi
+            echo "::warning::fallo de red al descargar ZAP (intento $intento de 3)"
+            sleep 15
+          done
+          exit 1
       - name: Levantar app y Mongo (espera el healthcheck de web)
         run: |
           docker load -i imagen.tar
