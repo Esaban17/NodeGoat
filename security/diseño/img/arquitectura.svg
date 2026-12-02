@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1145 710" width="1145" height="710" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Arquitectura y despliegue de NodeGoat">
+<title>Arquitectura y despliegue de NodeGoat</title>
+<defs><marker id="arrK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker><marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d22"/></marker></defs>
+<rect x="0" y="0" width="1145" height="710" fill="#fff"/>
+<text x="20" y="28" font-size="16" font-weight="bold" fill="#111">Arquitectura y despliegue de NodeGoat (docker compose, commit base c5cb68a)</text>
+<rect x="20" y="280" width="200" height="150" rx="4" fill="#f4f7fb" stroke="#333" stroke-width="1.5"/>
+<text x="120.0" y="305.0" font-size="12" font-weight="bold" fill="#222" text-anchor="middle" dominant-baseline="middle">Navegador del usuario</text>
+<text x="120.0" y="350.6" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">Empleado / Administrador</text>
+<text x="120.0" y="365.0" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">HTML de Swig + JS de terceros</text>
+<text x="120.0" y="379.4" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">(jQuery, Bootstrap, Morris)</text>
+<rect x="270" y="50" width="670" height="620" rx="6" fill="#fafafa" stroke="#888" stroke-width="1.5" stroke-dasharray="10 5"/>
+<text x="285.0" y="68.0" font-size="11.5" font-weight="bold" fill="#555" text-anchor="start" dominant-baseline="middle">Host Docker (máquina local o runner de CI) · docker compose</text>
+<rect x="290" y="90" width="370" height="560" rx="4" fill="#fff" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="8 5"/>
+<text x="305.0" y="108.0" font-size="12" font-weight="bold" fill="#c0392b" text-anchor="start" dominant-baseline="middle">Contenedor web · servicio web</text>
+<text x="475.0" y="141.1" font-size="11" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">node:12-alpine en dos etapas · USER node</text>
+<text x="475.0" y="154.9" font-size="11" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">EXPOSE 4000 · publicado 4000:4000</text>
+<rect x="310" y="190" width="330" height="70" rx="4" fill="#f4f7fb" stroke="#333" stroke-width="1.5"/>
+<text x="475.0" y="211.2" font-size="11" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">server.js · Express 4.16.4</text>
+<text x="475.0" y="225.0" font-size="11" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">body-parser (JSON + urlencoded)</text>
+<text x="475.0" y="238.8" font-size="11" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">express-session 1.15.6 · MemoryStore</text>
+<rect x="310" y="275" width="330" height="54" rx="4" fill="#f4f7fb" stroke="#333" stroke-width="1.5"/>
+<text x="475.0" y="295.1" font-size="11" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">app/routes · session, profile, contributions,</text>
+<text x="475.0" y="308.9" font-size="11" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">benefits, allocations, memos, research, tutorial</text>
+<rect x="310" y="344" width="330" height="54" rx="4" fill="#f4f7fb" stroke="#333" stroke-width="1.5"/>
+<text x="475.0" y="364.1" font-size="11" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">app/data · DAO sobre el driver mongodb 2.2.36</text>
+<text x="475.0" y="377.9" font-size="11" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">(users, allocations, contributions, memos, counters)</text>
+<rect x="310" y="413" width="330" height="54" rx="4" fill="#f4f7fb" stroke="#333" stroke-width="1.5"/>
+<text x="475.0" y="433.1" font-size="11" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">Swig 1.4.2 + app/views (HTML)</text>
+<text x="475.0" y="446.9" font-size="11" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">autoescape desactivado</text>
+<rect x="310" y="482" width="330" height="40" rx="4" fill="#f4f7fb" stroke="#333" stroke-width="1.5"/>
+<text x="475.0" y="502.0" font-size="11" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">app/assets · estáticos (Bootstrap, jQuery)</text>
+<rect x="310" y="537" width="330" height="54" rx="4" fill="#f4f7fb" stroke="#333" stroke-width="1.5"/>
+<text x="475.0" y="557.1" font-size="11" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">config/ · sin NODE_ENV → development</text>
+<text x="475.0" y="570.9" font-size="11" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">(all.js, development.js)</text>
+<text x="475.0" y="612.0" font-size="10.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">Arranque: espera a mongo → node artifacts/db-reset.js → npm start</text>
+<text x="475.0" y="630.0" font-size="10.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">(db-reset.js vacía y vuelve a llenar la base en cada arranque)</text>
+<rect x="730" y="330" width="200" height="210" rx="4" fill="#fff" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="8 5"/>
+<text x="745.0" y="348.0" font-size="12" font-weight="bold" fill="#c0392b" text-anchor="start" dominant-baseline="middle">Contenedor mongo</text>
+<text x="830.0" y="410.6" font-size="11" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">mongo:4.4 · user mongodb</text>
+<text x="830.0" y="424.4" font-size="11" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">expose 27017 (solo red Docker)</text>
+<text x="830.0" y="438.1" font-size="11" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">sin autenticación ni TLS</text>
+<text x="830.0" y="451.9" font-size="11" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">base nodegoat: users, allocations,</text>
+<text x="830.0" y="465.6" font-size="11" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">contributions, memos, counters</text>
+<text x="830.0" y="479.4" font-size="11" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">sin volumen: datos efímeros</text>
+<rect x="965" y="100" width="160" height="130" rx="4" fill="#fff7e6" stroke="#333" stroke-width="1.5"/>
+<text x="1045.0" y="144.4" font-size="11" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">Sitio externo</text>
+<text x="1045.0" y="158.1" font-size="11" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">(finance.yahoo.com</text>
+<text x="1045.0" y="171.9" font-size="11" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">por defecto; el cliente</text>
+<text x="1045.0" y="185.6" font-size="11" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">elige la URL)</text>
+<rect x="965" y="520" width="160" height="70" rx="4" fill="#fff7e6" stroke="#333" stroke-width="1.5"/>
+<text x="1045.0" y="548.1" font-size="11" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">Khan Academy</text>
+<text x="1045.0" y="561.9" font-size="11" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">(enlace Learning Resources)</text>
+<path d="M220,355 L290,355" fill="none" stroke="#333" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrK)" marker-start="url(#arrK)"/>
+<rect x="221.1" y="305.1" width="67.8" height="33.8" rx="3" fill="#fff" fill-opacity="0.94" stroke="#ccc" stroke-width="0.6"/>
+<text x="255.0" y="314.8" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">HTTP :4000</text>
+<text x="255.0" y="329.2" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">sin TLS</text>
+<path d="M640,371 L730,371" fill="none" stroke="#333" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrK)" marker-start="url(#arrK)"/>
+<rect x="664.1" y="323.1" width="61.8" height="33.8" rx="3" fill="#fff" fill-opacity="0.94" stroke="#ccc" stroke-width="0.6"/>
+<text x="695.0" y="332.8" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">MongoDB</text>
+<text x="695.0" y="347.2" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">TCP 27017</text>
+<path d="M640,302 L1045,302 L1045,230" fill="none" stroke="#333" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrK)"/>
+<rect x="763.2" y="285.1" width="133.6" height="33.8" rx="3" fill="#fff" fill-opacity="0.94" stroke="#ccc" stroke-width="0.6"/>
+<text x="830.0" y="294.8" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">needle GET url+symbol</text>
+<text x="830.0" y="309.2" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">HTTP/HTTPS (research)</text>
+<path d="M120,430 L120,690 L1045,690 L1045,590" fill="none" stroke="#333" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrK)"/>
+<rect x="363.7" y="680.3" width="432.6" height="19.4" rx="3" fill="#fff" fill-opacity="0.94" stroke="#ccc" stroke-width="0.6"/>
+<text x="580.0" y="690.0" font-size="11.5" font-weight="normal" fill="#222" text-anchor="middle" dominant-baseline="middle">302 de /learn: lo sigue el navegador (HTTPS solo en el enlace del menú)</text>
+</svg>
