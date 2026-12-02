@@ -36,3 +36,15 @@
 - El comando del compose cambia de `npm start` a `node server.js`, porque npm ya no existe en la imagen.
 - Hay que verificar el login con docker compose en local y en el job DAST (prueba de humo).
 - Si se usa el respaldo, la política debe declarar la excepción y el plan (migrar `mongodb` a 3.x o superior).
+
+## Actualización tras la revisión
+
+- **La línea base de Trivy pasa de 5 entradas a 3.** Se quitan las 5 de `node:12-alpine` (zlib y libcrypto1.1/libssl1.1). Entran 3 que trae la base más reciente disponible, `node:22-alpine` (Alpine 3.24.4):
+  - CVE-2026-107494 y CVE-2026-124709: libcrypto3/libssl3 3.5.9-r0, DoS en la pila QUIC de OpenSSL.
+  - CVE-2026-140044: busybox, busybox-binsh y ssl_client 1.37.0-r31, divulgación de información por el httpd de busybox.
+- Esas 3 vienen de la base, no de una regresión del código: el 2026-12-02 el tag `node:22-alpine` sigue apuntando al digest fijado, es decir, no hay una imagen más nueva de `node:22-alpine` que ya traiga las correcciones. Cada entrada se comprobó necesaria: con `.trivyignore.yaml` vacío el gate sale con 1 y muestra exactamente esos 3 IDs; con las 3 entradas sale con 0.
+- Esto matiza la regla "ningún PR de corrección añade entradas a la línea base" del ADR [gates-trinquete-con-linea-base](./2026-12-02-gates-trinquete-con-linea-base.md). La regla sigue valiendo para la deuda del propio repo. Las vulnerabilidades del SO que trae una base nueva, sin corrección publicada, entran con justificación y destino (actualizar el digest con Dependabot) y la línea base sigue decreciendo en total (5 → 3).
+- **Alternativa evaluada y pospuesta:** `RUN apk del --no-network apk-tools libapk ssl_client libssl3 libcrypto3` en la etapa de runtime.
+  - Dejaría 1 excepción en vez de 3 (CVE-2026-140044, que afecta a busybox y busybox-binsh) y quitaría el gestor `apk` de la imagen.
+  - Se pospone porque no se probó con el flujo completo (healthcheck, `db-reset`) y los nombres de paquete fijos pueden romper el build al actualizar el digest.
+  - Queda como siguiente paso.

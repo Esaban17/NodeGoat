@@ -2,8 +2,6 @@
 # skip-check = deuda con plan (destino: grupo); soft-fail-on = buenas prácticas menores (avisa).
 # Cada entrada lleva su justificación. Solo decrece (G4 quita entradas).
 # Origen: results_json.json del run "antes" (security/reportes/antes/).
-skip-check:
-  # infra/Dockerfile sin HEALTHCHECK (el healthcheck existe solo en el compose). Deuda → G4.
-  - CKV_DOCKER_2
+skip-check: []
 # Hoy no falla ninguna buena práctica menor; se deja vacía a propósito.
 soft-fail-on: []

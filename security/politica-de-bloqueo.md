@@ -24,12 +24,16 @@ ZAP, ID de la regla y URLs.
 
 **Cómo pedir una excepción:** abrir un PR que edite el archivo de línea base correspondiente, con la
 justificación y el destino en el propio archivo, y obtener la revisión del otro integrante. Un PR de
-corrección nunca añade entradas: quita la suya (o pasa la regla de ZAP de WARN a FAIL).
+corrección nunca añade entradas: quita la suya (o pasa la regla de ZAP de WARN a FAIL). Única excepción
+registrada: el PR de G4 cambia las 5 entradas de Trivy de `node:12-alpine` por 3 que trae la base más reciente
+(`node:22-alpine`), todavía sin imagen corregida (ADR [`imagen-base-node22-alpine`](../docs/decisions/2026-12-02-imagen-base-node22-alpine.md)).
 
 ## Excepciones vigentes
 
 Salen de la calibración del PR de G1 (líneas base calibradas con los mismos comandos e imágenes fijadas;
 contrastadas una a una con los artefactos de los runs "antes", copiados en `security/reportes/antes/`).
+Las de Trivy salen del reporte de la imagen construida en el PR de G4 (base `node:22-alpine`, Alpine 3.24.4),
+no de G1: ver el ADR [`imagen-base-node22-alpine`](../docs/decisions/2026-12-02-imagen-base-node22-alpine.md).
 
 | Herramienta | Entrada | Justificación | Destino |
 |---|---|---|---|
@@ -38,8 +42,9 @@ contrastadas una a una con los artefactos de los runs "antes", copiados en `secu
 | Grype | GHSA-v8w9-2789-6hhr (bson 1.0.9) | requiere salto mayor de `mongodb@2.2.36`; tiene alcance real (body parser JSON), no es candidato a VEX | excepción; G12 evalúa `overrides` de bson 1.1.x, si no, plan "migrar el driver" |
 | VEX | GHSA-2rq5-699j-x7p6 / CVE-2023-25345 (swig 1.4.2, sin corrección) | `not_affected` / `vulnerable_code_cannot_be_controlled_by_adversary`: todos los `res.render()` usan nombres literales o de una lista fija y las plantillas son archivos del repo | excepción permanente mientras se use swig |
 | Grant | `owasp-nodejs-goat` (la propia app) | `package.json` declara `"Apache 2.0"`, que no es un identificador SPDX | excepción; se corrige a `Apache-2.0` en la actualización de dependencias (G12), que toca `package.json` |
-| Checkov | CKV_DOCKER_2 | `infra/Dockerfile` sin HEALTHCHECK | G4 |
-| Trivy | CVE-2022-37434 (zlib), CVE-2022-4450, CVE-2023-0215, CVE-2023-0286, CVE-2023-0464 (libcrypto1.1/libssl1.1) | base `node:12-alpine` (Alpine 3.15, EOL) | G4 |
+| Trivy | CVE-2026-107494 (libcrypto3, libssl3 3.5.9-r0; corregida en 3.5.10-r0) | DoS por cola ilimitada de tramas QUIC en OpenSSL. Node 22 no expone QUIC (`require('node:quic')` da `ERR_UNKNOWN_BUILTIN_MODULE`) y la app no usa QUIC ni HTTP/3; vale para la librería del sistema (solo la usan `apk-tools`, `libapk` y `ssl_client`) y para el OpenSSL 3.5.9 que lleva Node | actualización del digest de `node:22-alpine` (Dependabot, ecosistema docker en `/infra`): la base aún no publica una imagen con la corrección |
+| Trivy | CVE-2026-124709 (libcrypto3, libssl3 3.5.9-r0; corregida en 3.5.9-r2) | DoS por fuga de memoria en servidores QUIC de OpenSSL; mismo alcance que CVE-2026-107494 (Node 22 no expone QUIC y la app no lo usa) | actualización del digest de `node:22-alpine` (Dependabot) |
+| Trivy | CVE-2026-140044 (busybox, busybox-binsh, ssl_client 1.37.0-r31; corregida en 1.37.0-r32) | divulgación de información por el httpd de busybox que arranca `busybox-extras-openrc` sin document root: la imagen no tiene `busybox-extras` ni OpenRC ni `/etc/init.d`, y `busybox --list` no incluye `httpd` | actualización del digest de `node:22-alpine` (Dependabot) |
 | ZAP | 10020, 10021, 10037, 10054 en WARN | cabeceras y cookie SameSite ausentes | G8 |
 | ZAP | 10028 en WARN | open redirect en `/learn` | G11 |
 | ZAP | 10038 en WARN | sin CSP: las vistas usan scripts inline | excepción (G8 la mantiene en WARN) |

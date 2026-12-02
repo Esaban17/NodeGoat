@@ -117,9 +117,10 @@ v7.0.2 y `actions/download-artifact` v8.0.2, fijadas por SHA de commit con el ta
   que en local no existen). Una regla nueva que no está en `rules.tsv` cuenta como WARN y no bloquea; se
   clasifica en el siguiente PR (ADR [`zap-reglas-que-disparan-en-warn`](../docs/decisions/2026-12-02-zap-reglas-que-disparan-en-warn.md)).
   El AF (`zap.sh -cmd -autorun`) no actualiza complementos.
-- **Dependabot** actualiza los SHAs de las acciones (`github-actions`), `package-lock.json` (`npm`) y la
-  imagen base de `infra/Dockerfile` (`docker`), pero **no** los digests de las herramientas del bloque
-  `env:` del workflow: esos se actualizan a mano (`docker buildx imagetools inspect <imagen>:<tag>`).
+- **Dependabot** actualiza los SHAs de las acciones (`github-actions`), `package-lock.json` (`npm`), la
+  imagen base de `infra/Dockerfile` (`docker`) y el digest de `mongo` de `infra/docker-compose.yml`
+  (`docker-compose`), pero **no** los digests de las herramientas del bloque `env:` del workflow: esos se
+  actualizan a mano (`docker buildx imagetools inspect <imagen>:<tag>`).
 
 ## Reproducir en local (Docker)
 
