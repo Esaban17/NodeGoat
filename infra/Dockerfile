@@ -25,3 +25,5 @@ EXPOSE 4000
 HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=5 \
   CMD ["node", "-e", "require('http').get('http://localhost:4000/login', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
 CMD ["node", "server.js"]
+# EVIDENCIA (este PR no se mergea): el proceso vuelve a correr como root.
+USER root
