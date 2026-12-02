@@ -4,6 +4,7 @@
 - **Fecha**: 2026-12-02
 - **Feature / PR**: ssdlc-nodegoat · (PR G1)
 - **Decidió**: flujo (spec aprobado)
+- **Reemplazada en parte**: el gate de licencias (Grant) usa lista permitida, ver [licencias-lista-permitida-grant](./2026-12-02-licencias-lista-permitida-grant.md).
 
 ## Contexto
 El enunciado exige 7 etapas: secretos, SAST con SARIF, SCA con SBOM CycloneDX, vulnerabilidades y licencias, build, IaC e imagen, DAST con ZAP baseline, y publicación. También exige que las acciones de terceros estén fijadas (punto extra si es por SHA). El material de clase usa Gitleaks, Semgrep (`p/default` + `p/owasp-top-ten`, `--error`), Syft + Grype (`--fail-on`), Checkov, Trivy y ZAP con `rules.tsv` y el Automation Framework.

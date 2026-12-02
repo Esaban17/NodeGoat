@@ -1,4 +1,5 @@
-# ZAP Automation Framework: escaneo pasivo AUTENTICADO de NodeGoat (informativo, sin escaneo activo).
+# ZAP Automation Framework: escaneo pasivo AUTENTICADO de NodeGoat (sin escaneo activo). Es un gate:
+# zap.sh sale con código != 0 si las pruebas `tests` del spider fallan (la sesión no es la de user1).
 # Solo contra http://localhost:4000 (contenedor propio). Credenciales: cuenta semilla pública de la
 # app de entrenamiento (artifacts/db-reset.js), no es un secreto. Ver security/politica-de-bloqueo.md.
 env:
@@ -10,6 +11,8 @@ env:
         - "http://localhost:4000.*"
       excludePaths:
         - "http://localhost:4000/logout.*"
+        # Sin /signup el spider no puede crearse una cuenta propia y recorrer /profile con ella.
+        - "http://localhost:4000/signup.*"
         # /research hace peticiones salientes con la URL del request (SSRF): no se dispara desde CI.
         - "http://localhost:4000/research.*"
       authentication:
@@ -39,6 +42,25 @@ jobs:
       context: nodegoat
       user: user1
       maxDuration: 2
+      # No envía formularios POST: ni registro ni cambios en el perfil de user1.
+      postForm: false
+    # Prueba de que la sesión es la de user1: el login con sus credenciales tuvo éxito (loggedInRegex en
+    # la respuesta) y el spider recorrió páginas como usuario autenticado. Estadísticas por sitio.
+    tests:
+      - name: login de user1 correcto
+        type: stats
+        statistic: stats.auth.success
+        site: http://localhost:4000
+        operator: ">="
+        value: 1
+        onFail: error
+      - name: respuestas con sesión de user1
+        type: stats
+        statistic: stats.auth.state.loggedin
+        site: http://localhost:4000
+        operator: ">="
+        value: 1
+        onFail: error
   - type: passiveScan-wait
     parameters:
       maxDuration: 2
