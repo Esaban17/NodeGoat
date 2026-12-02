@@ -1,6 +1,6 @@
 # ZAP baseline (gate DAST): zap-baseline.py -c .zap/rules.tsv -I  (los WARN no bloquean; los FAIL sí).
 # Generado con `zap-baseline.py -g` (ZAP 2.17.1) contra la instancia local del branch (puerto 4100).
-# Criterio (ADR gates-trinquete): FAIL toda regla que hoy no dispara (High, Medium y también Low/Info);
+# Criterio (ADR zap-reglas-que-disparan-en-warn): FAIL toda regla que hoy no dispara (High, Medium y también Low/Info);
 # WARN las que disparan hoy, con justificación y grupo destino; IGNORE solo ruido informativo.
 # Formato: <id>\t<FAIL|WARN|IGNORE>\t(<nombre>). Las líneas con # son comentarios.
 # Librerías JS vendorizadas vulnerables (jQuery 1.10.2, Bootstrap 3.0.0 en app/assets/vendor/; el SCA no las ve). Excepción documentada; plan: reemplazarlas por dependencias npm.
@@ -66,7 +66,7 @@
 10112	WARN	(Session Management Response Identified)
 10113	FAIL	(Verification Request Identified)
 10115	FAIL	(Script Served From Malicious Domain (polyfill))
-# ZAP is Out of Date: compara la versión fijada con la última publicada; no dice nada de la app y pondría el gate en rojo al salir un ZAP nuevo. La versión se actualiza con el digest de la imagen.
+# ZAP is Out of Date (preventiva: no disparó en el run "antes"): compara la versión fijada con la última publicada; no dice nada de la app y pondría el gate en rojo al salir un ZAP nuevo. La versión se actualiza con el digest de la imagen.
 10116	IGNORE	(ZAP is Out of Date)
 10202	FAIL	(Absence of Anti-CSRF Tokens)
 2	FAIL	(Private IP Disclosure)

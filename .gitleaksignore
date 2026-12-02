@@ -1,4 +1,4 @@
-# Línea base de secretos (gitleaks dir). Formato: <archivo>:<regla>:<línea>
+# Línea base de secretos (gitleaks dir /src). Formato: /src/<archivo>:<regla>:<línea> (el prefijo /src/ es el montaje del repo en el contenedor)
 # Cada entrada lleva encima su justificación y su destino. Solo decrece (ADR gates-trinquete).
 # Origen: gitleaks.json del run "antes" (security/reportes/antes/).
 

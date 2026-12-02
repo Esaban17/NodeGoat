@@ -4,6 +4,7 @@
 - **Fecha**: 2026-12-02
 - **Feature / PR**: ssdlc-nodegoat · (PR G1)
 - **Decidió**: flujo (spec aprobado)
+- **Reemplazada en parte**: la fila de Licencias, por [licencias-lista-permitida-grant](./2026-12-02-licencias-lista-permitida-grant.md); el criterio de `rules.tsv`, por [zap-reglas-que-disparan-en-warn](./2026-12-02-zap-reglas-que-disparan-en-warn.md).
 
 ## Contexto
 NodeGoat es vulnerable a propósito. Con un umbral ingenuo, todos los gates fallan en `main` y el pipeline nunca queda en verde. El enunciado prohíbe `|| true` y `continue-on-error` en los gates, y la rúbrica premia los "gates reales".
