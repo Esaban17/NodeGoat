@@ -31,5 +31,5 @@ test/e2e/videos/
 .dccache
 
 # Reportes locales y de CI del pipeline devsecops (se suben como artefactos)
-reportes/
+/reportes/
 imagen.tar

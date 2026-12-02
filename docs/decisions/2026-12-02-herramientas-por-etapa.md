@@ -48,3 +48,4 @@ Las únicas acciones de GitHub son las oficiales `actions/checkout`, `actions/up
 - En local, detrás de Zscaler, hay que montar el bundle de CA en los contenedores con `SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE` y `NODE_EXTRA_CA_CERTS`. En GitHub no hace falta.
 - Las reglas `p/default` y `p/owasp-top-ten` del registro de Semgrep cambian con el tiempo. Los conteos de SAST se citan siempre con la fecha y el SHA del run.
 - Dependabot (ecosistemas `github-actions` y `docker`) mantiene al día los SHA y los digests.
+- Desviación consciente de la regla "sin esperas ni reintentos": el job `dast` descarga la imagen de ZAP en un paso propio con hasta 3 intentos y 15 s de espera, porque en un run el registro falló al servirla y ZAP no llegó a ejecutarse. No reintenta ninguna comprobación: solo baja la imagen fijada por digest antes de los gates y sale con error si los 3 intentos fallan.
