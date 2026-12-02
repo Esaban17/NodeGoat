@@ -1,0 +1,3 @@
+# Línea base de Trivy (imagen). Gate: HIGH/CRITICAL de paquetes del SO con corrección.
+# Cada entrada lleva `statement` con justificación y destino. Solo decrece (G4 la vacía).
+vulnerabilities: []

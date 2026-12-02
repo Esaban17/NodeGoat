@@ -1,3 +1,53 @@
+# Proyecto final de Ciberseguridad: SSDLC sobre OWASP NodeGoat
+
+**Universidad Galileo · Ciberseguridad.** Integrantes:
+
+- Estuardo Saban (26004193)
+- Luis André Morales (20077954)
+
+Este fork lleva OWASP NodeGoat (una app Node.js + Express + MongoDB vulnerable a propósito) por el
+ciclo de desarrollo seguro: diseño, modelo de amenazas, pipeline DevSecOps con gates reales,
+remediación y plan de pentest. La documentación de seguridad está en [`security/`](security/):
+
+- [`security/pipeline.md`](security/pipeline.md): las 7 etapas, herramientas, versiones y cómo reproducirlas en local.
+- [`security/politica-de-bloqueo.md`](security/politica-de-bloqueo.md): qué bloquea cada gate, líneas base y excepciones.
+
+### Cómo corre el pipeline
+
+El workflow [`.github/workflows/devsecops.yml`](.github/workflows/devsecops.yml) corre en cada pull request
+hacia `main`: `secretos`, `sast` y `sca` → `build` → `iac` y `dast` → `publicacion`. Para ejecutarlo,
+abre un PR contra `main` del fork (`gh pr create --repo Esaban17/NodeGoat --base main`). Los reportes
+de cada etapa quedan como artefactos del run.
+
+### Levantar la app con Docker (y detrás de un proxy corporativo)
+
+```bash
+# Puerto por defecto 4000; HOST_PORT lo cambia. El puerto se publica solo en 127.0.0.1.
+HOST_PORT=4100 docker compose -f infra/docker-compose.yml up -d --build --wait
+# Login de prueba: user1 / User1_123 → /dashboard
+docker compose -f infra/docker-compose.yml down -v
+```
+
+Si tu red inspecciona TLS (por ejemplo Zscaler), exporta la CA corporativa antes del build. Entra
+como secreto de BuildKit y **no** queda en la imagen; nunca se desactiva la verificación TLS:
+
+```bash
+export EXTRA_CA_BUNDLE=/ruta/a/ca-bundle.pem
+docker compose -f infra/docker-compose.yml build   # o: docker build --secret id=extra_ca,src="$EXTRA_CA_BUNDLE" -f infra/Dockerfile .
+```
+
+Para las herramientas del pipeline en contenedores, monta el mismo archivo y exporta `SSL_CERT_FILE`,
+`REQUESTS_CA_BUNDLE` y `NODE_EXTRA_CA_CERTS` (ver [`security/pipeline.md`](security/pipeline.md)).
+
+### Uso de IA
+
+Usamos asistentes de IA (Claude) para redactar especificaciones, configurar el pipeline y escribir
+parte de la documentación y del código de este fork. Todo lo generado fue revisado, ejecutado y
+verificado por el equipo, que es responsable de lo entregado y puede explicarlo. Los conteos y
+hallazgos citados salen de ejecuciones reales de las herramientas, nunca de la IA.
+
+---
+
 # NodeGoat
 
 Being lightweight, fast, and scalable, Node.js is becoming a widely adopted platform for developing web applications. This project provides an environment to learn how OWASP Top 10 security risks apply to web applications developed using Node.js and how to effectively address them.
@@ -87,7 +137,7 @@ Other settings can be changed by updating the [config file](https://github.com/O
 
 ### OPTION 2 - Run NodeGoat on Docker
 
-The repo includes the Dockerfile and docker-compose.yml necessary to set up the app and db instance, then connect them together.
+The repo includes `infra/Dockerfile` and `infra/docker-compose.yml` necessary to set up the app and db instance, then connect them together.
 
 1) Install [docker](https://docs.docker.com/installation/) and [docker compose](https://docs.docker.com/compose/install/) 
 
@@ -103,12 +153,12 @@ The repo includes the Dockerfile and docker-compose.yml necessary to set up the 
 
 4) Build the images:
    ```
-   docker-compose build
+   docker compose -f infra/docker-compose.yml build
    ```
 
 5) Run the app, this starts the NodeGoat application at http://localhost:4000/:
    ```
-   docker-compose up
+   docker compose -f infra/docker-compose.yml up
    ```
 
 ### OPTION 3 - Deploy to Heroku

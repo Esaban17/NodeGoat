@@ -1,0 +1,2 @@
+# Línea base de secretos (gitleaks dir). Formato: <archivo>:<regla>:<línea>
+# Cada entrada lleva encima su justificación y su destino. Solo decrece (ADR gates-trinquete).

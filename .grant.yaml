@@ -1,0 +1,18 @@
+# Política de licencias (Grant). Grant v0.8 funciona por lista permitida: toda licencia que no esté
+# en `allow` se rechaza. Así quedan bloqueadas GPL-*, LGPL-*, AGPL-* y SSPL-* (y cualquier licencia
+# no revisada). Ver security/politica-de-bloqueo.md.
+allow:
+  - MIT
+  - ISC
+  - Apache-2.0
+  - BSD-2-Clause
+  - BSD-3-Clause
+  - 0BSD
+  - CC0-1.0
+  - Unlicense
+# El SBOM sale de package-lock.json y la mayoría de entradas no declaran licencia: no bloquean
+# (limitación documentada en la política). Solo se evalúan las licencias detectadas.
+require-license: false
+require-known-license: false
+# Excepciones (línea base): paquete con licencia fuera de `allow`, con justificación y destino.
+ignore-packages: []

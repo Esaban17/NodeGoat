@@ -1,0 +1,5 @@
+# Línea base de Checkov (IaC: infra/). Gate: cualquier check fallido que no esté en soft-fail-on.
+# skip-check = deuda con plan (destino: grupo); soft-fail-on = buenas prácticas menores (avisa).
+# Cada entrada lleva su justificación. Solo decrece (G4 quita entradas).
+skip-check: []
+soft-fail-on: []

@@ -1,0 +1,11 @@
+# Este archivo reemplaza las exclusiones por defecto de Semgrep.
+node_modules/
+# Librerías minificadas de terceros (el jQuery vendorizado queda como excepción documentada en la política)
+app/assets/vendor/
+# Fixtures de las reglas propias: contienen vulnerabilidades a propósito; se prueban con `semgrep --test`
+.semgrep/
+# Salidas de escáneres
+reportes/
+security/reportes/
+# Pruebas E2E de Cypress (fuera del pipeline, ADR eliminar-workflows-heredados)
+test/e2e/

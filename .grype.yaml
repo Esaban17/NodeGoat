@@ -1,0 +1,5 @@
+# Línea base SCA de Grype (ADR gates-trinquete-con-linea-base).
+# Gate: CRITICAL con corrección disponible (--only-fixed --fail-on critical) que no esté aquí ni en el VEX.
+# Cada entrada: vulnerabilidad + paquete exacto, con su justificación y su destino (grupo que la resuelve).
+# Solo decrece: G7 y G12 quitan entradas.
+ignore: []
