@@ -1,0 +1,82 @@
+# ZAP Automation Framework: escaneo pasivo AUTENTICADO de NodeGoat (sin escaneo activo). Es un gate:
+# zap.sh sale con código != 0 si las pruebas `tests` del spider fallan (la sesión no es la de user1).
+# Solo contra http://localhost:4000 (contenedor propio). Credenciales: cuenta semilla pública de la
+# app de entrenamiento (artifacts/db-reset.js), no es un secreto. Ver security/politica-de-bloqueo.md.
+env:
+  contexts:
+    - name: nodegoat
+      urls:
+        - http://localhost:4000
+      includePaths:
+        - "http://localhost:4000.*"
+      excludePaths:
+        - "http://localhost:4000/logout.*"
+        # Sin /signup el spider no puede crearse una cuenta propia y recorrer /profile con ella.
+        - "http://localhost:4000/signup.*"
+        # /research hace peticiones salientes con la URL del request (SSRF): no se dispara desde CI.
+        - "http://localhost:4000/research.*"
+      authentication:
+        method: form
+        parameters:
+          loginPageUrl: http://localhost:4000/login
+          loginRequestUrl: http://localhost:4000/login
+          loginRequestBody: "userName={%username%}&password={%password%}&_csrf="
+        verification:
+          method: response
+          loggedInRegex: '\Qhref="/logout"\E'
+          loggedOutRegex: '\Qid="loginform"\E'
+      sessionManagement:
+        method: cookie
+      users:
+        - name: user1
+          credentials:
+            username: user1
+            password: User1_123
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+jobs:
+  - type: spider
+    parameters:
+      context: nodegoat
+      user: user1
+      maxDuration: 2
+      # No envía formularios POST: ni registro ni cambios en el perfil de user1.
+      postForm: false
+    # Prueba de que la sesión es la de user1: el login con sus credenciales tuvo éxito (loggedInRegex en
+    # la respuesta) y el spider recorrió páginas como usuario autenticado. Estadísticas por sitio.
+    tests:
+      - name: login de user1 correcto
+        type: stats
+        statistic: stats.auth.success
+        site: http://localhost:4000
+        operator: ">="
+        value: 1
+        onFail: error
+      - name: respuestas con sesión de user1
+        type: stats
+        statistic: stats.auth.state.loggedin
+        site: http://localhost:4000
+        operator: ">="
+        value: 1
+        onFail: error
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 2
+  - type: export
+    parameters:
+      context: nodegoat
+      type: yaml
+      source: sitestree
+      fileName: /zap/wrk/out/zap-auth-sitestree.yaml
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: /zap/wrk/out
+      reportFile: zap-auth.html
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk/out
+      reportFile: zap-auth.json

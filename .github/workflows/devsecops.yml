@@ -1,0 +1,306 @@
+# Pipeline DevSecOps de 7 etapas (security/pipeline.md, security/politica-de-bloqueo.md).
+# Cada herramienta corre como imagen Docker fijada por digest; cada acción, por SHA de commit.
+# Orden en cada job: primero los pasos de reporte, luego los gates; los gates encadenados usan
+# `if: ${{ !cancelled() }}` para que se evalúen todos y el job termine en rojo si cualquiera falla.
+name: devsecops
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devsecops-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: nodegoat:ci
+  GITLEAKS_IMG: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+  SEMGREP_IMG: semgrep/semgrep:1.187.0@sha256:0c8dfa7aa1ca8c50233ec9110e8cd88d139dedd603d56507493f74c6f4b3e062
+  SYFT_IMG: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+  GRYPE_IMG: anchore/grype:v0.122.1@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c
+  GRANT_IMG: anchore/grant:v0.8.0@sha256:b1496c1b94608176e6c515108dbc54851b8e6cda5cf7f97b4a4f2a4792e93714
+  CHECKOV_IMG: bridgecrew/checkov:3.4.14@sha256:3f1d4443b31f76a125764803a786f1370a0fe84627d531e8890b7b5d35f73511
+  TRIVY_IMG: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+  ZAP_IMG: ghcr.io/zaproxy/zaproxy:2.17.1@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+
+jobs:
+  # Etapa 1 · Secretos
+  secretos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Gate · Gitleaks (secretos fuera de .gitleaksignore)
+        run: |
+          mkdir -p reportes
+          docker run --rm -v "$PWD:/src" -w /src "$GITLEAKS_IMG" \
+            dir /src --config .gitleaks.toml --redact --verbose --no-banner \
+            --report-format json --report-path reportes/gitleaks.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: reportes-secretos
+          path: reportes/
+          retention-days: 30
+
+  # Etapa 2 · SAST
+  sast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Reporte · Semgrep completo (SARIF y JSON, todas las severidades)
+        run: |
+          mkdir -p reportes
+          docker run --rm -v "$PWD:/src" -w /src "$SEMGREP_IMG" \
+            semgrep scan --config p/default --config p/owasp-top-ten --config .semgrep/ --metrics=off \
+            --sarif-output=reportes/semgrep.sarif --json-output=reportes/semgrep.json
+      - name: Gate · pruebas de las reglas propias (semgrep --test)
+        if: ${{ !cancelled() }}
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src "$SEMGREP_IMG" \
+            semgrep --test --config .semgrep/nodegoat.yml .semgrep/nodegoat.js
+      - name: Gate · Semgrep, hallazgos nuevos de severidad ERROR respecto de la base del PR
+        if: ${{ !cancelled() }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src -e BASE_SHA "$SEMGREP_IMG" sh -c \
+            'git config --global --add safe.directory /src && semgrep scan --config p/default --config p/owasp-top-ten --config .semgrep/ --metrics=off --severity ERROR --error --baseline-commit "$BASE_SHA"'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: ${{ !cancelled() }}
+        with:
+          node-version: 22
+      # fast-check no es dependencia del repo: se instala fuera del árbol (versión exacta, sin scripts de instalación).
+      - name: Gate · propiedades (fast-check), toPercent nunca ejecuta código (I1)
+        if: ${{ !cancelled() }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/fc" --ignore-scripts fast-check@4.11.0
+          NODE_PATH="$RUNNER_TEMP/fc/node_modules" node --test test/security/validate.prop.test.js
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: reportes-sast
+          path: reportes/
+          retention-days: 30
+
+  # Etapa 3 · SCA (SBOM, vulnerabilidades y licencias)
+  sca:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Reporte · SBOM CycloneDX (Syft)
+        run: |
+          mkdir -p reportes
+          docker run --rm -v "$PWD:/src" -w /src "$SYFT_IMG" \
+            scan dir:/src --exclude './security/**' --exclude './reportes/**' --exclude './.semgrep/**' \
+            -o cyclonedx-json=reportes/sbom.cdx.json
+      - name: Reporte · Grype completo (con VEX; incluye ignoredMatches)
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src "$GRYPE_IMG" \
+            sbom:reportes/sbom.cdx.json -c .grype.yaml --vex security/vex/nodegoat.openvex.json \
+            -o json --file reportes/grype.json
+      - name: Gate · Grype, CRITICAL con corrección fuera de la línea base y del VEX
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src "$GRYPE_IMG" \
+            sbom:reportes/sbom.cdx.json -c .grype.yaml --vex security/vex/nodegoat.openvex.json \
+            --only-fixed --fail-on critical
+      - name: Gate · Grant, licencias fuera de la lista permitida
+        if: ${{ !cancelled() }}
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src "$GRANT_IMG" \
+            check reportes/sbom.cdx.json -c .grant.yaml -f reportes/grant.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: reportes-sca
+          path: reportes/
+          retention-days: 30
+
+  # Etapa 4 · Build (una sola vez; la imagen pasa como artefacto a iac y dast)
+  build:
+    needs: [secretos, sast, sca]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Construir y exportar la imagen
+        run: |
+          docker build -f infra/Dockerfile -t "$IMAGE" .
+          docker save "$IMAGE" -o imagen.tar
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: imagen
+          path: imagen.tar
+          retention-days: 1
+
+  # Etapa 5 · IaC (Checkov) e imagen (Trivy)
+  iac:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: imagen
+      - name: Reporte · Trivy imagen completo (todos los tipos y severidades)
+        run: |
+          mkdir -p reportes
+          docker run --rm -v "$PWD:/src" -w /src "$TRIVY_IMG" \
+            image --input imagen.tar --format json -o reportes/trivy-image.json
+      - name: Gate · Checkov sobre infra/ (fallos fuera de soft-fail-on)
+        if: ${{ !cancelled() }}
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src "$CHECKOV_IMG" \
+            -d infra --framework dockerfile ansible --config-file .checkov.yaml --quiet --compact \
+            -o cli -o json --output-file-path console,reportes/results_json.json
+      - name: Gate · Trivy, HIGH/CRITICAL del SO con corrección fuera de .trivyignore.yaml
+        if: ${{ !cancelled() }}
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src "$TRIVY_IMG" \
+            image --input imagen.tar --scanners vuln --pkg-types os --severity HIGH,CRITICAL --ignore-unfixed \
+            --ignorefile .trivyignore.yaml --vex security/vex/nodegoat.openvex.json --exit-code 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: reportes-iac
+          path: reportes/
+          retention-days: 30
+
+  # Etapa 6 · DAST (ZAP baseline + ZAP AF autenticado como user1; ambos son gates)
+  dast:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: imagen
+      - name: Descargar la imagen de ZAP (reintenta si el registro falla; no es un gate)
+        run: |
+          for intento in 1 2 3; do
+            if docker pull -q "$ZAP_IMG"; then exit 0; fi
+            echo "::warning::fallo de red al descargar ZAP (intento $intento de 3)"
+            sleep 15
+          done
+          exit 1
+      - name: Levantar app y Mongo (espera el healthcheck de web)
+        run: |
+          docker load -i imagen.tar
+          mkdir -p reportes
+          chmod a+w reportes # ZAP corre como uid 1000
+          NODEGOAT_IMAGE="$IMAGE" docker compose -f infra/docker-compose.yml up -d --no-build --wait
+      - name: Gate · humo, el login de user1 llega a /dashboard
+        id: humo
+        run: |
+          destino=$(curl -s -o /dev/null -w '%{redirect_url}' -d 'userName=user1&password=User1_123' http://localhost:4000/login)
+          echo "POST /login (user1) redirige a: ${destino:-<sin redirección>}"
+          case "$destino" in
+            */dashboard) ;;
+            *) echo "::error::el login de user1 no terminó en /dashboard"; exit 1 ;;
+          esac
+      - name: Gate · ZAP baseline (.zap/rules.tsv; FAIL bloquea, WARN avisa)
+        run: |
+          docker run --rm --network host -v "$PWD/.zap:/zap/wrk/.zap:ro" -v "$PWD/reportes:/zap/wrk/out:rw" "$ZAP_IMG" \
+            zap-baseline.py -t http://localhost:4000 -c .zap/rules.tsv -I -m 2 \
+            -r out/zap-baseline.html -J out/zap-baseline.json -x out/zap-baseline.xml
+      - name: Gate · ZAP AF autenticado como user1 (.zap/plan.yaml; falla si el login de user1 no se verifica)
+        if: ${{ !cancelled() && steps.humo.outcome == 'success' }}
+        run: |
+          docker run --rm --network host -v "$PWD/.zap:/zap/wrk/.zap:ro" -v "$PWD/reportes:/zap/wrk/out:rw" "$ZAP_IMG" \
+            zap.sh -cmd -autorun /zap/wrk/.zap/plan.yaml
+      - name: Gate · el escaneo autenticado llegó a /profile
+        if: ${{ !cancelled() && steps.humo.outcome == 'success' }}
+        run: |
+          if grep -n 'url: http://localhost:4000/profile' reportes/zap-auth-sitestree.yaml; then
+            echo "ZAP AF autenticado alcanzó /profile (página protegida)"
+          else
+            echo "::error::el escaneo autenticado no llegó a /profile: la autenticación de ZAP no funcionó"
+            exit 1
+          fi
+      - name: Logs y apagado
+        if: always()
+        run: |
+          docker compose -f infra/docker-compose.yml logs --no-color > reportes/compose.log 2>&1
+          docker compose -f infra/docker-compose.yml down -v
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: reportes-dast
+          path: reportes/
+          retention-days: 30
+
+  # Etapa 7 · Publicación (DT y DefectDojo solo si existen los secretos; no es gate)
+  publicacion:
+    needs: [secretos, sast, sca, build, iac, dast]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DT_URL: ${{ secrets.DT_URL }}
+      DT_API_KEY: ${{ secrets.DT_API_KEY }}
+      DD_URL: ${{ secrets.DD_URL }}
+      DD_TOKEN: ${{ secrets.DD_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: reportes-*
+          merge-multiple: true
+          path: reportes
+      - name: Publicar SBOM en Dependency-Track
+        id: dt
+        if: env.DT_URL != '' && env.DT_API_KEY != ''
+        run: bash security/scripts/publicar.sh dt reportes
+      - name: Publicar reportes en DefectDojo
+        id: dd
+        if: env.DD_URL != '' && env.DD_TOKEN != ''
+        run: bash security/scripts/publicar.sh dd reportes
+      - name: Resumen de la publicación
+        if: always()
+        env:
+          DT_RESULTADO: ${{ steps.dt.outcome }}
+          DD_RESULTADO: ${{ steps.dd.outcome }}
+        run: |
+          # $2 y $3: secretos del destino (solo se mira si están vacíos; nunca se imprimen)
+          estado() {
+            case "$1" in
+              success) echo "publicado" ;;
+              skipped)
+                if [ -z "$2" ] || [ -z "$3" ]; then echo "omitido: faltan los secretos ($4)"
+                else echo "omitido: un paso anterior del job falló"; fi ;;
+              *) echo "falló ($1)" ;;
+            esac
+          }
+          {
+            echo "## Publicación"
+            echo "- Dependency-Track: $(estado "$DT_RESULTADO" "$DT_URL" "$DT_API_KEY" 'DT_URL, DT_API_KEY')"
+            echo "- DefectDojo: $(estado "$DD_RESULTADO" "$DD_URL" "$DD_TOKEN" 'DD_URL, DD_TOKEN')"
+            echo
+            echo "Reportes disponibles como artefactos del run:"
+            for f in reportes/*; do
+              if [ -e "$f" ]; then echo "- ${f#reportes/}"; fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat "$GITHUB_STEP_SUMMARY"

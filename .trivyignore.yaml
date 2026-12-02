@@ -1,0 +1,11 @@
+# Línea base de Trivy (imagen). Gate: HIGH/CRITICAL de paquetes del SO con corrección.
+# Cada entrada lleva `statement` con justificación y destino. Solo decrece (la actualización del digest de node:22-alpine las quita).
+# Origen: trivy-image.json de la imagen del PR de G4 (node:22-alpine por digest, Alpine 3.24.4). La base más reciente aún no
+# publica una imagen con estas correcciones (ADR imagen-base-node22-alpine, "Actualización tras la revisión").
+vulnerabilities:
+  - id: CVE-2026-107494
+    statement: "libcrypto3/libssl3 3.5.9-r0 (HIGH, corregida en 3.5.10-r0): DoS por cola ilimitada de tramas QUIC en OpenSSL. Node 22 no expone QUIC (require('node:quic') da ERR_UNKNOWN_BUILTIN_MODULE) y la app no usa QUIC ni HTTP/3; vale para la librería del sistema (solo la usan apk-tools, libapk y ssl_client) y para el OpenSSL 3.5.9 que lleva Node. Destino: actualización del digest de node:22-alpine (Dependabot, ecosistema docker en /infra)."
+  - id: CVE-2026-124709
+    statement: "libcrypto3/libssl3 3.5.9-r0 (HIGH, corregida en 3.5.9-r2): DoS por fuga de memoria en servidores QUIC de OpenSSL. Mismo alcance que CVE-2026-107494: Node 22 no expone QUIC, la app no usa QUIC ni HTTP/3, la librería del sistema solo la usan apk-tools, libapk y ssl_client, y lo mismo vale para el OpenSSL 3.5.9 que lleva Node. Destino: actualización del digest de node:22-alpine (Dependabot)."
+  - id: CVE-2026-140044
+    statement: "busybox, busybox-binsh y ssl_client 1.37.0-r31 (HIGH, corregida en 1.37.0-r32): divulgación de información por el httpd de busybox que arranca busybox-extras-openrc sin document root. La imagen no tiene busybox-extras ni OpenRC ni /etc/init.d, y busybox --list no incluye httpd. Destino: actualización del digest de node:22-alpine (Dependabot)."

@@ -1,0 +1,40 @@
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+      secrets:
+        - extra_ca
+    image: ${NODEGOAT_IMAGE:-nodegoat:local}
+    environment:
+      NODE_ENV:
+      MONGODB_URI: mongodb://mongo:27017/nodegoat
+    # npm ya no existe en la imagen (G4): arranque directo con node.
+    command: sh -c "until nc -z -w 2 mongo 27017 && echo 'mongo is ready for connections' && node artifacts/db-reset.js && node server.js; do sleep 2; done"
+    ports:
+      - "127.0.0.1:${HOST_PORT:-4000}:4000"
+    # Endurecimiento del contenedor (G4): sin escalar privilegios, sin capabilities, raíz de solo lectura.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:4000/login', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  mongo:
+    image: mongo:4.4@sha256:4be76f674fc4b27859816811b8baa3c51830eb1dbf4ca81a51e26b79edd662ef
+    user: mongodb
+    expose:
+      - 27017
+
+# CA corporativa opcional para el build detrás de un proxy TLS (EXTRA_CA_BUNDLE). Sin ella, /dev/null.
+secrets:
+  extra_ca:
+    file: ${EXTRA_CA_BUNDLE:-/dev/null}

@@ -1,0 +1,23 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/Esaban17/NodeGoat/blob/main/security/vex/nodegoat.openvex.json",
+  "author": "Estuardo Saban (26004193), Luis André Morales (20077954)",
+  "role": "Equipo del proyecto final SSDLC sobre NodeGoat",
+  "timestamp": "2026-12-02T17:30:00Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "@id": "https://github.com/advisories/GHSA-2rq5-699j-x7p6",
+        "name": "GHSA-2rq5-699j-x7p6",
+        "aliases": ["CVE-2023-25345"]
+      },
+      "products": [
+        { "@id": "pkg:npm/swig@1.4.2" }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "CVE-2023-25345 (lectura arbitraria de archivos locales al renderizar) exige que el atacante controle el contenido o el nombre de la plantilla Swig. En NodeGoat todas las llamadas a res.render() usan nombres literales o de una lista fija (grep -rn \"res.render(\" app/routes; tutorial.js:33 itera la constante pages) y las plantillas son archivos del repositorio (app/views). Swig no tiene versión corregida; la excepción se revisa si se agrega una plantilla con nombre o contenido derivado del request."
+    }
+  ]
+}
