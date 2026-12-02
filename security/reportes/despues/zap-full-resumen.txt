@@ -1,0 +1,1 @@
+ZAP full: 9 min; arranques de la app: 1 (1 = no se cayó)

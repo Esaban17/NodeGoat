@@ -41,7 +41,7 @@ y los SHA de las acciones con `gh api repos/<owner>/<repo>/git/ref/tags/<tag>`.
 | SBOM | Syft | 1.57.2 | CycloneDX desde `package-lock.json`; ya excluye devDependencies (sin `cypress`) |
 | Vulnerabilidades | Grype | 0.122.1 | Consume el SBOM y el VEX OpenVEX |
 | Licencias | Grant | 0.8.0 | Mismo SBOM; lee las licencias declaradas por Syft |
-| IaC | Checkov | 3.4.14 | Dockerfile y Ansible con una sola herramienta |
+| IaC | Checkov | 3.4.14 | Dockerfile, y Ansible si se añade un playbook, con una sola herramienta |
 | Imagen | Trivy | 0.77.0 | Escanea el tar de la imagen construida (`--input`) |
 | DAST | OWASP ZAP | 2.17.1 (`stable` tenía el mismo digest) | Baseline como gate y Automation Framework para el escaneo autenticado |
 

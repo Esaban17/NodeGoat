@@ -556,6 +556,8 @@ Reglas que aplican a todos los hallazgos:
 
 ### Orden y paralelismo
 
+> **Cierre (2026-12-02).** G10, G11, G12 y G13 no se implementaron (ADR `alcance-cinco-correcciones`); G9, G14 y G15 se entregan juntos en el branch `ssdlc/cierre`. En G15 no existe `pendientes.lua`: lo reemplaza `security/informe/armar.py` (ADR `pdf-armador-python`).
+
 **Orden de merge:** G1 → G2 → G3 → G4 → G5 → G6 → G7 → G8 → G9 → G10 → G11 → G12 → G13 → G14 → G15. G16 queda abierto y no se mergea.
 
 **Paralelismo:**

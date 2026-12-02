@@ -34,7 +34,7 @@ Todo se ejecuta solo en contenedores propios (local o el runner de GitHub Action
 | [`security/remediacion.md`](security/remediacion.md) | H1 a H5 corregidos (un PR cada uno) y las excepciones vigentes |
 | [`security/pentest-plan.md`](security/pentest-plan.md) | Plan de pentest basado en el modelo de amenazas (OWASP WSTG) |
 | [`security/reportes/`](security/reportes/) | Reportes reales: `antes/` (código original) y `despues/` (PR de corrección y escaneo activo local) |
-| [`security/scripts/`](security/scripts/) | `escanear-local.sh` (etapas en local) y `publicar.sh` (Dependency-Track y DefectDojo) |
+| [`security/scripts/`](security/scripts/) | `escanear-local.sh` (etapas en local), `test-guard-zap.sh` (prueba de que ZAP solo acepta la app local), `publicar.sh` (Dependency-Track y DefectDojo) y `generar-pdf.sh` (documento técnico) |
 | [`docs/decisions/`](docs/decisions/) | Decisiones (ADR) con sus alternativas |
 
 El documento técnico en PDF se genera en `security/informe/` y las capturas van en `security/capturas/`.
@@ -93,7 +93,7 @@ docker build --secret id=extra_ca,src="$EXTRA_CA_BUNDLE" -f infra/Dockerfile .  
 ```
 
 - **En el build.** La CA entra como secreto de BuildKit, solo durante `npm ci`, y **no** queda en la imagen.
-- **Con `escanear-local.sh`.** Si `EXTRA_CA_BUNDLE` apunta a un archivo, el script lo monta en cada contenedor en `/etc/ssl/extra-ca.pem` y exporta `SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE` y `NODE_EXTRA_CA_CERTS`.
+- **Con `escanear-local.sh`.** Si `EXTRA_CA_BUNDLE` apunta a un archivo, el script lo monta en cada contenedor de escaneo (ZAP no lo necesita: solo habla con la app local) en `/etc/ssl/extra-ca.pem` y exporta `SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE` y `NODE_EXTRA_CA_CERTS`.
 - **Con `publicar.sh`.** Lo pasa a `curl --cacert`.
 - **En GitHub Actions.** No hace falta.
 

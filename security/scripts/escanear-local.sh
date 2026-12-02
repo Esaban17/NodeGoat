@@ -16,6 +16,7 @@ IMAGE="${IMAGE:-nodegoat:escaneo-local}"
 ZAP_TARGET="${ZAP_TARGET:-http://localhost:4000}"
 export HOST_PORT="${HOST_PORT:-4100}"
 fallos=0
+ZAP_NET=""  # la red de ZAP la fija app_up; nunca se lee del entorno
 mkdir -p "$R"
 
 # Imagen fijada (repo:tag@sha256) leída del bloque env: del workflow, para no duplicar digests.
@@ -28,7 +29,8 @@ img() {
 
 # CA corporativa opcional, montada en cada contenedor.
 CA=()
-if [[ -n "${EXTRA_CA_BUNDLE:-}" && -f "$EXTRA_CA_BUNDLE" ]]; then
+[[ -z "${EXTRA_CA_BUNDLE:-}" || -f "$EXTRA_CA_BUNDLE" ]] || { echo "EXTRA_CA_BUNDLE no existe: $EXTRA_CA_BUNDLE" >&2; exit 2; }
+if [[ -n "${EXTRA_CA_BUNDLE:-}" ]]; then
   CA=(-v "$EXTRA_CA_BUNDLE:/etc/ssl/extra-ca.pem:ro" -e SSL_CERT_FILE=/etc/ssl/extra-ca.pem
       -e REQUESTS_CA_BUNDLE=/etc/ssl/extra-ca.pem -e NODE_EXTRA_CA_CERTS=/etc/ssl/extra-ca.pem)
 fi
@@ -41,12 +43,14 @@ gate() {
   fallos=$((fallos + 1))
 }
 
+# El objetivo va tal cual al plan YAML de ZAP: la ruta solo admite caracteres que no pueden cerrar una cadena.
 guard_zap() {
-  if [[ ! "$ZAP_TARGET" =~ ^http://(localhost|127\.0\.0\.1)(:[0-9]+)?(/.*)?$ ]]; then
+  if [[ ! "$ZAP_TARGET" =~ ^http://(localhost|127\.0\.0\.1)(:[0-9]+)?(/[A-Za-z0-9._~/-]*)?$ ]]; then
     echo "objetivo de ZAP rechazado: '$ZAP_TARGET' (solo http://localhost o http://127.0.0.1)" >&2
     exit 2
   fi
 }
+guard_zap  # siempre, antes de cualquier etapa (prueba: security/scripts/test-guard-zap.sh)
 
 secretos() {
   gate run "$(img GITLEAKS_IMG)" dir /src --config .gitleaks.toml --redact --verbose --no-banner \
@@ -97,8 +101,7 @@ app_down() { compose logs --no-color > "$R/compose.log" 2>&1 || true; compose do
 
 # Levanta la app (una vez) y deja en $ZAP_NET la red del contenedor web para ZAP.
 app_up() {
-  [[ -n "${ZAP_NET:-}" ]] && return 0
-  guard_zap
+  [[ -n "$ZAP_NET" ]] && return 0
   build
   trap app_down EXIT
   NODEGOAT_IMAGE="$IMAGE" compose up -d --no-build --wait

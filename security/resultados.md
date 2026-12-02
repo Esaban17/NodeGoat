@@ -9,7 +9,7 @@ Este documento resume qué encontró cada herramienta del pipeline antes y despu
   - [Run 3 `46942247872`](https://github.com/Esaban17/NodeGoat/actions/runs/46942247872) (SHA `19023e5`), para IaC y DAST.
 
   Sus reportes están en `security/reportes/antes/`.
-- **Después.** El último run en verde del PR que corrige cada hallazgo. El reporte está en `security/reportes/despues/`, con el número del PR como prefijo.
+- **Después.** El último run en verde del PR que corrige cada hallazgo (ADR `despues-por-pr-de-correccion`). El reporte está en `security/reportes/despues/`, con el número del PR como prefijo.
 - **Versiones.** Las herramientas son las de la imagen fijada del workflow: Gitleaks 8.30.1, Semgrep 1.187.0, Syft 1.57.2, Grype 0.122.1 (misma base de datos v6.1.10 del 2026-12-02 en ambos runs), Checkov 3.4.14, Trivy 0.77.0 y ZAP 2.17.1.
 
 ## Conteos antes y después
@@ -37,6 +37,8 @@ Este documento resume qué encontró cada herramienta del pipeline antes y despu
 
 ## SAST: los 5 hallazgos más relevantes (Semgrep, `security/reportes/antes/semgrep.sarif`)
 
+Las referencias `archivo:línea` son del código original que escaneó ese run (SHA `0666402`), no del árbol actual.
+
 | # | Regla (severidad) | Archivo:línea | ¿Verdadero? | Causa | Estado |
 |---|---|---|---|---|---|
 | 1 | `nodegoat-eval-request` y `code-string-concat` (ERROR), `eval-detected` (WARNING) | `app/routes/contributions.js:32-34` | Verdadero | `eval(req.body.preTax)` y los otros dos campos: ejecución de JavaScript en el servidor (`process.exit(1)` tumbaba la app) | Corregido, PR #3 |
@@ -58,7 +60,7 @@ Este documento resume qué encontró cada herramienta del pipeline antes y despu
 
 - **CVSS v3.** Es el del aviso GHSA que usa Grype; el asterisco (\*) marca el de NVD cuando el aviso no lo trae.
 - **EPSS.** Consultado en `https://api.first.org/data/v1/epss?cve=…` el 2026-12-02 a las 19:55 UTC. La respuesta está en `security/reportes/despues/epss-consulta.json`.
-- **KEV.** Se revisó el catálogo JSON oficial de CISA (versión 2026.11.30, 1810 entradas) en la misma fecha: **ninguno** de los 53 CVE está en KEV.
+- **KEV.** Se revisó el catálogo JSON oficial de CISA (versión 2026.11.30, 1810 entradas) en la misma fecha: **ninguno** de los 53 CVE está en KEV. El cruce está en `security/reportes/despues/kev-consulta.json`.
 - **Detalle.** El listado completo, fila por fila, está en `security/reportes/despues/priorizacion-sca.csv`.
 
 **Vivas** (de mayor a menor prioridad):
@@ -98,7 +100,7 @@ y18n tiene el EPSS más alto de todo el árbol (0.696, percentil 99.4). Aun así
 
 **SBOM y Dependency-Track.**
 
-- **SBOM.** Syft genera un SBOM CycloneDX en cada PR (artefacto `reportes-sca`). La copia versionada está en `security/sbom/nodegoat.cdx.json`; la del PR #5, en `pr5-sbom.cdx.json`.
+- **SBOM.** Syft genera un SBOM CycloneDX en cada PR (artefacto `reportes-sca`). La copia versionada, `security/sbom/nodegoat.cdx.json`, es la del árbol integrado (generada en local con `escanear-local.sh sca`): 130 componentes, los 129 del PR #5 (`pr5-sbom.cdx.json`) más la acción `actions/setup-node`, que entró al workflow con el PR #3.
 - **Dependency-Track.** La publicación (`security/scripts/publicar.sh dt`, con la política «Severidad crítica») es un **paso manual pendiente** del equipo, con la instancia local. Sus evidencias serán `security/capturas/dt-proyecto.png` y `dt-politica.png`.
 
 ## DAST
@@ -107,7 +109,7 @@ y18n tiene el EPSS más alto de todo el árbol (0.696, percentil 99.4). Aun así
 
 **API scan: no aplica.** NodeGoat no expone OpenAPI ni otra definición de API: todas sus rutas son páginas HTML renderizadas en el servidor (`app/routes/index.js`).
 
-**Escaneo completo (activo), solo en local.** Se corrió con `bash security/scripts/escanear-local.sh dast-full` el 2026-12-02 sobre el árbol con las 5 correcciones: ZAP 2.17.1 (Automation Framework), autenticado como `user1`, únicamente contra la instancia propia (`http://localhost:4000` dentro de la red del contenedor). El plan excluye `/logout`, `/signup` y `/research` (esta última hace peticiones salientes con la URL de la petición) y no envía formularios de registro. Duró 9 minutos y la app no se cayó (un solo arranque en el log). Resultado: **14 alertas — 4 altas, 3 medias, 2 bajas y 5 informativas**. Reportes: `security/reportes/despues/zap-full.html` y `zap-full.json`.
+**Escaneo completo (activo), solo en local.** Se corrió con `bash security/scripts/escanear-local.sh dast-full` el 2026-12-02 sobre el árbol con las 5 correcciones: ZAP 2.17.1 (Automation Framework), autenticado como `user1`, únicamente contra la instancia propia (`http://localhost:4000` dentro de la red del contenedor). El plan excluye `/logout`, `/signup` y `/research` (esta última hace peticiones salientes con la URL de la petición) y no envía formularios de registro. Duró 9 minutos y la app no se cayó (un solo arranque en el log: `zap-full-resumen.txt`). Resultado: **14 alertas — 4 altas, 3 medias, 2 bajas y 5 informativas**. Reportes: `security/reportes/despues/zap-full.html` y `zap-full.json`.
 
 - Altas: XSS reflejado (40012), XSS basado en DOM (40026, 3 instancias), External Redirect (20019) y Off-site Redirect (10028).
 - Medias: sin CSP (10038, 5 instancias), CSP sin directivas de respaldo (10055, 3 instancias) y librería JS vulnerable (10003, 2 instancias).
