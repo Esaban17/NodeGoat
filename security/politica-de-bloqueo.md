@@ -49,7 +49,7 @@ contrastadas una a una con los artefactos de los runs "antes", copiados en `secu
 | ZAP | 10003 en WARN | jQuery 1.10.2 y Bootstrap 3.0.0 vendorizados en `app/assets/vendor/` (el SCA no los ve; Semgrep los excluye) | excepción; plan: pasarlos a dependencias npm |
 | ZAP | 10017 en WARN | script de livereload de `config/env/development.js` (el compose no fija `NODE_ENV`) | excepción; plan: `NODE_ENV=production` |
 | ZAP | 10109, 10111, 10112 en WARN | alertas informativas (aplicación moderna, identificación del login y de la cookie de sesión) | excepción (identificación, no vulnerabilidad) |
-| ZAP | 10031 en WARN | posible XSS por atributo controlado en `/login` (Informational). Varía entre runs: dispara en la calibración local y en el run de `58ee92e` (https://github.com/Esaban17/NodeGoat/actions/runs/46949603610), pero dio PASS en el Run 3, así que no está en `security/reportes/antes/` | pentest (G9) |
+| ZAP | 10031 en WARN | posible XSS por atributo controlado en `/login` (Informational). Varía entre runs: dispara en la calibración local y en el run de `58ee92e` (https://github.com/Esaban17/NodeGoat/actions/runs/46949603610), pero dio PASS en el Run 3; su evidencia es `security/reportes/antes/zap-baseline-run4.json` | pentest (G9) |
 | ZAP | 10049 en WARN | Content Cacheability (Informational): describe la cacheabilidad, no es una vulnerabilidad | excepción |
 | ZAP | 10063 en WARN | falta `Permissions-Policy` | excepción; mismo plan que la CSP (10038) |
 | ZAP | 10099 en WARN | Source Code Disclosure - SQL en `/tutorial` y `/tutorial/a1`: texto didáctico del tutorial (falso positivo) | excepción |
@@ -81,7 +81,9 @@ de Semgrep vía `--baseline-commit` y son casos del plan de pentest.
 
 Copia de sus reportes en `security/reportes/antes/` (el de Gitleaks, redactado): `gitleaks.json`,
 `semgrep.sarif`, `grype.json`, `grant.json` y `sbom.cdx.json` del Run 1; `checkov.json`, `trivy-image.json`,
-`zap-baseline.{json,html}` y `zap-auth.{json,html}` del Run 3.
+`zap-baseline.{json,html}` y `zap-auth.{json,html}` del Run 3; `zap-baseline-run4.json` del primer run en
+verde (evidencia de la regla 10031, que varía entre runs). En `semgrep.sarif` se redactó el fragmento con
+el contenido de la llave privada de demo; el resto de los archivos son los artefactos tal como salieron.
 SBOM versionado: `security/sbom/nodegoat.cdx.json` (el `sbom.cdx.json` que generó el pipeline).
 
 ## Limitaciones conocidas
@@ -100,7 +102,8 @@ SBOM versionado: `security/sbom/nodegoat.cdx.json` (el `sbom.cdx.json` que gener
   desplegado. La historia no se reescribe (ADR `gates-trinquete-con-linea-base`); un despliegue real define
   sus propios `COOKIE_SECRET` y `CRYPTO_KEY`.
 - **Allowlist de rutas** de Gitleaks: solo `security/reportes/` y `security/sbom/`, porque son salidas de
-  escáneres (ya redactadas o sin secretos) que se reescriben en varios grupos; un fingerprint por línea no
+  escáneres (redactadas: Gitleaks y Trivy ocultan el valor, y el fragmento de la llave de demo se redactó en
+  la copia del SARIF) que se reescriben en varios grupos; un fingerprint por línea no
   sería estable. Los archivos que esos reportes citan se escanean en su ubicación original.
 - **Semgrep `--baseline-commit`** solo analiza los archivos cambiados respecto de la base del PR.
 
