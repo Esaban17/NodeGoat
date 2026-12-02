@@ -12,3 +12,15 @@ security
 test
 imagen.tar
 *.md
+# Configuración de herramientas (secretos, SAST, SCA, IaC, imagen, lint y CI): no se usa en runtime.
+# Nombres explícitos, sin comodines que puedan excluir algo que la app necesite.
+.checkov.yaml
+.gitleaks.toml
+.gitleaksignore
+.grant.yaml
+.grype.yaml
+.jshintignore
+.jshintrc
+.semgrepignore
+.travis.yml
+.trivyignore.yaml
