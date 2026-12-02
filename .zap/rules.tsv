@@ -13,10 +13,8 @@
 10017	WARN	(Cross-Domain JavaScript Source File Inclusion)
 # Content-Type Header Missing (Informational): /research responde 200 sin Content-Type cuando falla la petición saliente (app/routes/research.js:15-27, SSRF intencional). Solo aparece si el spider entra con la sesión creada por /signup. Excepción: SSRF queda para el pentest (G9).
 10019	WARN	(Content-Type Header Missing)
-# Falta X-Frame-Options (Medium). Deuda → G8 (middleware de cabeceras).
-10020	WARN	(Anti-clickjacking Header)
-# Falta X-Content-Type-Options (Low). Deuda → G8.
-10021	WARN	(X-Content-Type-Options Header Missing)
+10020	FAIL	(Anti-clickjacking Header)
+10021	FAIL	(X-Content-Type-Options Header Missing)
 10023	FAIL	(Information Disclosure - Debug Error Messages)
 10024	FAIL	(Information Disclosure - Sensitive Information in URL)
 10025	FAIL	(Information Disclosure - Sensitive Information in HTTP Referrer Header)
@@ -33,8 +31,7 @@
 10034	FAIL	(Heartbleed OpenSSL Vulnerability (Indicative))
 10035	FAIL	(Strict-Transport-Security Header)
 10036	FAIL	(HTTP Server Response Header)
-# X-Powered-By: Express (Low). Deuda → G8 (app.disable("x-powered-by")).
-10037	WARN	(Server Leaks Information via "X-Powered-By" HTTP Response Header Field(s))
+10037	FAIL	(Server Leaks Information via "X-Powered-By" HTTP Response Header Field(s))
 # Sin Content-Security-Policy (Medium). Excepción: las vistas usan scripts inline; G8 la mantiene en WARN.
 10038	WARN	(Content Security Policy (CSP) Header Not Set)
 10039	FAIL	(X-Backend-Server Header Information Leak)
@@ -45,8 +42,7 @@
 10044	FAIL	(Big Redirect Detected (Potential Sensitive Information Leak))
 10050	FAIL	(Retrieved from Cache)
 10052	FAIL	(X-ChromeLogger-Data (XCOLD) Header Information Leak)
-# Cookie de sesión sin SameSite (Low; server.js:78-102). Deuda → G8.
-10054	WARN	(Cookie without SameSite Attribute)
+10054	FAIL	(Cookie without SameSite Attribute)
 # CSP: Failure to Define Directive with No Fallback (Medium): las respuestas 404 de Express traen `Content-Security-Policy: default-src 'self'` sin frame-ancestors/form-action/base-uri. Excepción: se resuelve con una CSP propia (mismo plan que 10038).
 10055	WARN	(CSP)
 10056	FAIL	(X-Debug-Token Information Leak)

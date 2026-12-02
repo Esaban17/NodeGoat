@@ -42,7 +42,6 @@ contrastadas una a una con los artefactos de los runs "antes", copiados en `secu
 | Grant | `owasp-nodejs-goat` (la propia app) | `package.json` declara `"Apache 2.0"`, que no es un identificador SPDX | excepción; se corrige a `Apache-2.0` en un PR que toque `package.json` |
 | Checkov | CKV_DOCKER_2 | `infra/Dockerfile` sin HEALTHCHECK | G4 |
 | Trivy | CVE-2022-37434 (zlib), CVE-2022-4450, CVE-2023-0215, CVE-2023-0286, CVE-2023-0464 (libcrypto1.1/libssl1.1) | base `node:12-alpine` (Alpine 3.15, EOL) | G4 |
-| ZAP | 10020, 10021, 10037, 10054 en WARN | cabeceras y cookie SameSite ausentes | G8 |
 | ZAP | 10028 en WARN | open redirect en `/learn` | G11 |
 | ZAP | 10038 en WARN | sin CSP: las vistas usan scripts inline | excepción (G8 la mantiene en WARN) |
 | ZAP | 10055 en WARN | las respuestas 404 de Express traen `Content-Security-Policy: default-src 'self'` sin `frame-ancestors`, `form-action` ni `base-uri` | excepción; se resuelve con una CSP propia (mismo plan que 10038) |

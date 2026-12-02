@@ -65,8 +65,9 @@ MongoClient.connect(db, (err, db) => {
     */
 
     // Fix for A5 - Security MisConfig (H5): the headers that are really enabled.
-    // Written by hand because the installed helmet 2.x is vulnerable. CSP stays off (the views use inline
-    // scripts) and HSTS needs HTTPS. Registered before favicon and express.static so every response gets them.
+    // Written by hand instead of with helmet: the installed helmet 2.3.0 pulls in helmet-csp 1.2.2, which is
+    // affected by GHSA-c3m8-x3cg-qm2c. CSP stays off (the views use inline scripts) and HSTS needs HTTPS.
+    // Registered before favicon and express.static so every response gets them.
     app.disable("x-powered-by");
     app.use((req, res, next) => {
         res.setHeader("X-Content-Type-Options", "nosniff");
@@ -74,7 +75,7 @@ MongoClient.connect(db, (err, db) => {
         next();
     });
 
-    // Adding/ remove HTTP Headers for security
+    // Favicon: registered after the security headers above, so its response gets them too
     app.use(favicon(__dirname + "/app/assets/favicon.ico"));
 
     // Express middleware to populate "req.body" so we can access POST variables
@@ -105,15 +106,8 @@ MongoClient.connect(db, (err, db) => {
         key: "sessionId",
         */
 
-        /*
-        // Fix for A3 - XSS
-        // TODO: Add "maxAge"
-        cookie: {
-            httpOnly: true
-            // Remember to start an HTTPS server to get this working
-            // secure: true
-        }
-        */
+        // TODO: add "maxAge" and, once the app is served over HTTPS (see the commented https server at the end of
+        // this file), "secure: true" to the cookie options above.
 
     }));
 
