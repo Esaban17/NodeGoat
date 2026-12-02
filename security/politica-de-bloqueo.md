@@ -24,24 +24,27 @@ ZAP, ID de la regla y URLs.
 
 **Cómo pedir una excepción:** abrir un PR que edite el archivo de línea base correspondiente, con la
 justificación y el destino en el propio archivo, y obtener la revisión del otro integrante. Un PR de
-corrección nunca añade entradas: quita la suya (o pasa la regla de ZAP de WARN a FAIL).
+corrección nunca añade entradas: quita la suya (o pasa la regla de ZAP de WARN a FAIL). Única excepción
+registrada: el PR de G4 cambia las 5 entradas de Trivy de `node:12-alpine` por 3 que trae la base más reciente
+(`node:22-alpine`), todavía sin imagen corregida (ADR [`imagen-base-node22-alpine`](../docs/decisions/2026-12-02-imagen-base-node22-alpine.md)).
 
 ## Excepciones vigentes
 
 Salen de la calibración del PR de G1 (líneas base calibradas con los mismos comandos e imágenes fijadas;
 contrastadas una a una con los artefactos de los runs "antes", copiados en `security/reportes/antes/`).
+Las de Trivy salen del reporte de la imagen construida en el PR de G4 (base `node:22-alpine`, Alpine 3.24.4),
+no de G1: ver el ADR [`imagen-base-node22-alpine`](../docs/decisions/2026-12-02-imagen-base-node22-alpine.md).
 
 | Herramienta | Entrada | Justificación | Destino |
 |---|---|---|---|
-| Gitleaks | `artifacts/cert/server.key:private-key:1` | llave de un certificado autofirmado de demo, vencido en 2016 y sin uso (`server.js:18-28` comentado) | G6 |
-| Gitleaks | `config/env/development.js:generic-api-key:6`, `config/env/test.js:generic-api-key:6` | `zapApiKey` fija para pruebas de regresión con ZAP | G6 |
 | Grype | GHSA-xvch-5gv4-984h (minimist 0.0.10) | llega por `swig@1.4.2` → `optimist@0.6.1` (runtime). En swig solo `bin/swig.js:5` (el CLI) hace `require('optimist')`; `main` es `index` → `lib/swig`, y la app usa swig solo como motor de plantillas (`server.js:9`, `:116`, `:135`), así que el código vulnerable no se carga. ADR [`minimist-via-swig-excepcion`](../docs/decisions/2026-12-02-minimist-via-swig-excepcion.md) | excepción (swig); se revisa al migrar el motor de plantillas |
 | Grype | GHSA-cf4h-3jhx-xvhq (underscore 1.9.1), GHSA-jqcg-44mw-7w3h (proxy-addr 2.0.4) | corrección dentro de semver | G12 |
 | Grype | GHSA-v8w9-2789-6hhr (bson 1.0.9) | requiere salto mayor de `mongodb@2.2.36`; tiene alcance real (body parser JSON), no es candidato a VEX | excepción; G12 evalúa `overrides` de bson 1.1.x, si no, plan "migrar el driver" |
 | VEX | GHSA-2rq5-699j-x7p6 / CVE-2023-25345 (swig 1.4.2, sin corrección) | `not_affected` / `vulnerable_code_cannot_be_controlled_by_adversary`: todos los `res.render()` usan nombres literales o de una lista fija y las plantillas son archivos del repo | excepción permanente mientras se use swig |
 | Grant | `owasp-nodejs-goat` (la propia app) | `package.json` declara `"Apache 2.0"`, que no es un identificador SPDX | excepción; se corrige a `Apache-2.0` en la actualización de dependencias (G12), que toca `package.json` |
-| Checkov | CKV_DOCKER_2 | `infra/Dockerfile` sin HEALTHCHECK | G4 |
-| Trivy | CVE-2022-37434 (zlib), CVE-2022-4450, CVE-2023-0215, CVE-2023-0286, CVE-2023-0464 (libcrypto1.1/libssl1.1) | base `node:12-alpine` (Alpine 3.15, EOL) | G4 |
+| Trivy | CVE-2026-107494 (libcrypto3, libssl3 3.5.9-r0; corregida en 3.5.10-r0) | DoS por cola ilimitada de tramas QUIC en OpenSSL. Node 22 no expone QUIC (`require('node:quic')` da `ERR_UNKNOWN_BUILTIN_MODULE`) y la app no usa QUIC ni HTTP/3; vale para la librería del sistema (solo la usan `apk-tools`, `libapk` y `ssl_client`) y para el OpenSSL 3.5.9 que lleva Node | actualización del digest de `node:22-alpine` (Dependabot, ecosistema docker en `/infra`): la base aún no publica una imagen con la corrección |
+| Trivy | CVE-2026-124709 (libcrypto3, libssl3 3.5.9-r0; corregida en 3.5.9-r2) | DoS por fuga de memoria en servidores QUIC de OpenSSL; mismo alcance que CVE-2026-107494 (Node 22 no expone QUIC y la app no lo usa) | actualización del digest de `node:22-alpine` (Dependabot) |
+| Trivy | CVE-2026-140044 (busybox, busybox-binsh, ssl_client 1.37.0-r31; corregida en 1.37.0-r32) | divulgación de información por el httpd de busybox que arranca `busybox-extras-openrc` sin document root: la imagen no tiene `busybox-extras` ni OpenRC ni `/etc/init.d`, y `busybox --list` no incluye `httpd` | actualización del digest de `node:22-alpine` (Dependabot) |
 | ZAP | 10028 en WARN | open redirect en `/learn` | G11 |
 | ZAP | 10038 en WARN | sin CSP: las vistas usan scripts inline | excepción (G8 la mantiene en WARN) |
 | ZAP | 10055 en WARN | las respuestas 404 de Express traen `Content-Security-Policy: default-src 'self'` sin `frame-ancestors`, `form-action` ni `base-uri` | excepción; se resuelve con una CSP propia (mismo plan que 10038) |
@@ -94,6 +97,16 @@ eliminadas del lockfile y 230 que quedan solo como dependencias de desarrollo, f
 - **Gitleaks en modo `dir`** escanea el árbol del PR, no el historial: no ve un secreto que se agregó y se
   borró dentro del mismo PR, ni la llave de 2016 que seguirá en el historial después de G6 (la historia no
   se reescribe). Se compensa con el secret scanning y la push protection de GitHub (pendiente manual P5).
+- **Secretos retirados en G6 (riesgo aceptado del historial):** G6 borró `artifacts/cert/` (llave privada RSA
+  y certificado) y sacó del código `zapApiKey`, `cookieSecret` y `cryptoKey`: ahora vienen de `ZAP_API_KEY`,
+  `COOKIE_SECRET` y `CRYPTO_KEY` (si faltan, `zapApiKey` queda vacía y los otros dos son aleatorios por
+  proceso; ningún valor fijo queda en la configuración) y `.gitleaksignore` quedó sin entradas. El tutorial
+  sigue mostrando valores de ejemplo como texto (p. ej. un `cryptoKey` en `app/views/tutorial/a6.html:83`):
+  no son configuración y nada los usa. Los valores viejos siguen en el historial de git. Se acepta porque la
+  llave es de un certificado autofirmado de demo, vencido el 2016-04-24 y sin uso (`server.js:18-28`
+  comentado), y los otros valores eran de ejemplo, públicos en el NodeGoat original, y no protegen nada
+  desplegado. La historia no se reescribe (ADR `gates-trinquete-con-linea-base`); un despliegue real define
+  sus propios `COOKIE_SECRET` y `CRYPTO_KEY`.
 - **Allowlist de rutas** de Gitleaks: solo `security/reportes/` y `security/sbom/`, porque son salidas de
   escáneres (redactadas: Gitleaks y Trivy ocultan el valor, y el fragmento de la llave de demo se redactó en
   la copia del SARIF) que se reescriben en varios grupos; un fingerprint por línea no

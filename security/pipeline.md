@@ -66,9 +66,12 @@ v7.0.2, `actions/download-artifact` v8.0.2 y `actions/setup-node` v7.1.0 (Node 2
 - **Checkov**: con varias salidas, `--output-file-path` recibe un archivo por salida
   (`console,reportes/results_json.json`); con un directorio falla con `IsADirectoryError`. Se añaden
   `--quiet --compact` para que el log muestre solo los checks fallidos.
-- **Trivy (gate)**: se añade `--scanners vuln`. Sin él, el escáner de secretos (activo por defecto)
-  haría fallar el gate de SO por la llave `artifacts/cert/server.key` copiada en la imagen, que ya
-  bloquea `secretos`. El reporte completo sí incluye secretos.
+- **Trivy (gate)**: se añade `--scanners vuln`. El gate de la imagen evalúa las vulnerabilidades de los
+  paquetes del SO base; los secretos los cubre el job `secretos` (Gitleaks sobre el árbol), así que no se
+  repiten aquí. (En el run "antes", el escáner de secretos de Trivy, activo por defecto, habría hecho fallar
+  este gate por `artifacts/cert/server.key`, que viajaba en la imagen: consta en
+  `security/reportes/antes/trivy-image.json`. G6 borró esa llave y ya no se copia.) El reporte completo sí
+  incluye secretos.
 - **ZAP AF, verificación de que la sesión es la de `user1`** (dos gates):
   1. *Gate · ZAP AF autenticado como user1*: el job `spider` del plan lleva dos pruebas `stats` con
      `onFail: error` sobre estadísticas de autenticación **por sitio** (`site: http://localhost:4000`; sin
@@ -115,9 +118,10 @@ v7.0.2, `actions/download-artifact` v8.0.2 y `actions/setup-node` v7.1.0 (Node 2
   que en local no existen). Una regla nueva que no está en `rules.tsv` cuenta como WARN y no bloquea; se
   clasifica en el siguiente PR (ADR [`zap-reglas-que-disparan-en-warn`](../docs/decisions/2026-12-02-zap-reglas-que-disparan-en-warn.md)).
   El AF (`zap.sh -cmd -autorun`) no actualiza complementos.
-- **Dependabot** actualiza los SHAs de las acciones (`github-actions`), `package-lock.json` (`npm`) y la
-  imagen base de `infra/Dockerfile` (`docker`), pero **no** los digests de las herramientas del bloque
-  `env:` del workflow: esos se actualizan a mano (`docker buildx imagetools inspect <imagen>:<tag>`).
+- **Dependabot** actualiza los SHAs de las acciones (`github-actions`), `package-lock.json` (`npm`), la
+  imagen base de `infra/Dockerfile` (`docker`) y el digest de `mongo` de `infra/docker-compose.yml`
+  (`docker-compose`), pero **no** los digests de las herramientas del bloque `env:` del workflow: esos se
+  actualizan a mano (`docker buildx imagetools inspect <imagen>:<tag>`).
 
 ## Reproducir en local (Docker)
 
