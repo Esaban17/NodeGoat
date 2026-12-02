@@ -1,0 +1,781 @@
+{
+	"@programName": "ZAP",
+	"@version": "2.17.1",
+	"@generated": "Wed, 2 Dec 2026 21:23:28",
+	"created": "2026-12-02T21:23:28.773636504Z",
+	"insights":[
+		{
+			"level": "Low",
+			"reason": "Warning",
+			"site": "",
+			"key": "insight.log.error",
+			"description": "ZAP errors logged - see the zap.log file for details",
+			"statistic": "1"
+		},
+		{
+			"level": "Low",
+			"reason": "Warning",
+			"site": "",
+			"key": "insight.log.warn",
+			"description": "ZAP warnings logged - see the zap.log file for details",
+			"statistic": "814"
+		},
+		{
+			"level": "Low",
+			"reason": "Exceeded Low",
+			"site": "",
+			"key": "insight.network.failure",
+			"description": "Percentage of network failures",
+			"statistic": "5"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:4000",
+			"key": "insight.code.2xx",
+			"description": "Percentage of responses with status code 2xx",
+			"statistic": "49"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:4000",
+			"key": "insight.code.3xx",
+			"description": "Percentage of responses with status code 3xx",
+			"statistic": "49"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:4000",
+			"key": "insight.code.4xx",
+			"description": "Percentage of responses with status code 4xx",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:4000",
+			"key": "insight.code.5xx",
+			"description": "Percentage of responses with status code 5xx",
+			"statistic": "8"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:4000",
+			"key": "insight.endpoint.ctype.application/javascript",
+			"description": "Percentage of endpoints with content type application/javascript",
+			"statistic": "29"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:4000",
+			"key": "insight.endpoint.ctype.text/css",
+			"description": "Percentage of endpoints with content type text/css",
+			"statistic": "14"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:4000",
+			"key": "insight.endpoint.ctype.text/html",
+			"description": "Percentage of endpoints with content type text/html",
+			"statistic": "48"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:4000",
+			"key": "insight.endpoint.ctype.text/plain",
+			"description": "Percentage of endpoints with content type text/plain",
+			"statistic": "7"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:4000",
+			"key": "insight.endpoint.method.GET",
+			"description": "Percentage of endpoints with method GET",
+			"statistic": "88"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:4000",
+			"key": "insight.endpoint.method.POST",
+			"description": "Percentage of endpoints with method POST",
+			"statistic": "11"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:4000",
+			"key": "insight.endpoint.total",
+			"description": "Count of total endpoints",
+			"statistic": "27"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:4000",
+			"key": "insight.response.slow",
+			"description": "Percentage of slow responses",
+			"statistic": "3"
+		}
+	],
+	"site":[ 
+		{
+			"@name": "http://localhost:4000",
+			"@host": "localhost",
+			"@port": "4000",
+			"@ssl": "false",
+			"alerts": [ 
+				{
+					"pluginid": "40026",
+					"alertRef": "40026",
+					"alert": "Cross Site Scripting (DOM Based)",
+					"name": "Cross Site Scripting (DOM Based)",
+					"riskcode": "3",
+					"confidence": "3",
+					"riskdesc": "High (High)",
+					"desc": "<p>Cross-site Scripting (XSS) is an attack technique that involves echoing attacker-supplied code into a user's browser instance. A browser instance can be a standard web browser client, or a browser object embedded in a software product such as the browser within WinAmp, an RSS reader, or an email client. The code itself is usually written in HTML/JavaScript, but may also extend to VBScript, ActiveX, Java, Flash, or any other browser-supported technology.</p><p>When an attacker gets a user's browser to execute his/her code, the code will run within the security context (or zone) of the hosting web site. With this level of privilege, the code has the ability to read, modify and transmit any sensitive data accessible by the browser. A Cross-site Scripted user could have his/her account hijacked (cookie theft), their browser redirected to another location, or possibly shown fraudulent content delivered by the web site they are visiting. Cross-site Scripting attacks essentially compromise the trust relationship between a user and the web site. Applications utilizing browser object instances which load content from the file system may execute code under the local machine zone allowing for system compromise.</p><p></p><p>There are three types of Cross-site Scripting attacks: non-persistent, persistent and DOM-based.</p><p>Non-persistent attacks and DOM-based attacks require a user to either visit a specially crafted link laced with malicious code, or visit a malicious web page containing a web form, which when posted to the vulnerable site, will mount the attack. Using a malicious form will oftentimes take place when the vulnerable resource only accepts HTTP POST requests. In such a case, the form can be submitted automatically, without the victim's knowledge (e.g. by using JavaScript). Upon clicking on the malicious link or submitting the malicious form, the XSS payload will get echoed back and will get interpreted by the user's browser and execute. Another technique to send almost arbitrary requests (GET and POST) is by using an embedded client, such as Adobe Flash.</p><p>Persistent attacks occur when the malicious code is submitted to a web site where it's stored for a period of time. Examples of an attacker's favorite targets often include message board posts, web mail messages, and web chat software. The unsuspecting user is not required to interact with any additional site/link (e.g. an attacker site or a malicious link sent via email), just simply view the web page containing the code.</p>",
+					"instances":[ 
+						{
+							"id": "1081",
+							"uri": "http://localhost:4000/login#jaVasCript:/*-/*`/*\\`/*'/*\"/**/(/* */oNcliCk=alert(5397) )//%0D%0A%0d%0a//</stYle/</titLe/</teXtarEa/</scRipt/--!>\\x3csVg/<sVg/oNloAd=alert(5397)//>\\x3e",
+							"nodeName": "http:\/\/localhost:4000\/login",
+							"method": "GET",
+							"param": "",
+							"attack": "#jaVasCript:/*-/*`/*\\`/*'/*\"/**/(/* */oNcliCk=alert(5397) )//%0D%0A%0d%0a//</stYle/</titLe/</teXtarEa/</scRipt/--!>\\x3csVg/<sVg/oNloAd=alert(5397)//>\\x3e",
+							"evidence": "",
+							"otherinfo": "The following steps were done to trigger the DOM XSS:\nWith <PAYLOAD_0> as: #jaVasCript:/*-/*`/*\\`/*'/*\"/**/(/* */oNcliCk=alert(5397) )//%0D%0A%0d%0a//</stYle/</titLe/</teXtarEa/</scRipt/--!>\\x3csVg/<sVg/oNloAd=alert(5397)//>\\x3e\nAccess: http://localhost:4000/login<PAYLOAD_0>\nWrite to /html/body/div[1]/div[3]/div[4]/div[2]/div[3]/div[2]/form/div[1]/input the value: <PAYLOAD_0>\nClick element: /html/body/div[1]/div[3]/div[4]/div[2]/div[3]/div[2]/form/div[1]/input\nAccess: http://localhost:4000/login<PAYLOAD_0>\nWrite to /html/body/div[1]/div[3]/div[4]/div[2]/div[3]/div[2]/form/div[2]/input the value: <PAYLOAD_0>\nClick element: /html/body/div[1]/div[3]/div[4]/div[2]/div[3]/div[2]/form/div[2]/input\nAccess: http://localhost:4000/login<PAYLOAD_0>\nWrite to /html/body/div[1]/div[3]/div[4]/div[2]/div[3]/div[2]/form/input[3] the value: <PAYLOAD_0>\nAccess: http://localhost:4000/login<PAYLOAD_0>\nClick element: /html/body/div[1]/div[3]/div[4]/div[2]/div[3]/div[2]/form/div[3]/div[3]/button\n"
+						},
+						{
+							"id": "1167",
+							"uri": "http://localhost:4000/profile#jaVasCript:/*-/*`/*\\`/*'/*\"/**/(/* */oNcliCk=alert(5397) )//%0D%0A%0d%0a//</stYle/</titLe/</teXtarEa/</scRipt/--!>\\x3csVg/<sVg/oNloAd=alert(5397)//>\\x3e",
+							"nodeName": "http:\/\/localhost:4000\/profile",
+							"method": "GET",
+							"param": "",
+							"attack": "#jaVasCript:/*-/*`/*\\`/*'/*\"/**/(/* */oNcliCk=alert(5397) )//%0D%0A%0d%0a//</stYle/</titLe/</teXtarEa/</scRipt/--!>\\x3csVg/<sVg/oNloAd=alert(5397)//>\\x3e",
+							"evidence": "",
+							"otherinfo": "The following steps were done to trigger the DOM XSS:\nWith <PAYLOAD_0> as: #jaVasCript:/*-/*`/*\\`/*'/*\"/**/(/* */oNcliCk=alert(5397) )//%0D%0A%0d%0a//</stYle/</titLe/</teXtarEa/</scRipt/--!>\\x3csVg/<sVg/oNloAd=alert(5397)//>\\x3e\nAccess: http://localhost:4000/profile<PAYLOAD_0>\nWrite to /html/body/div[1]/div[3]/div[5]/div[1]/div[1]/div[2]/form/div[1]/input the value: <PAYLOAD_0>\nClick element: /html/body/div[1]/div[3]/div[5]/div[1]/div[1]/div[2]/form/div[1]/input\nAccess: http://localhost:4000/profile<PAYLOAD_0>\nWrite to /html/body/div[1]/div[3]/div[5]/div[1]/div[1]/div[2]/form/div[2]/input the value: <PAYLOAD_0>\nClick element: /html/body/div[1]/div[3]/div[5]/div[1]/div[1]/div[2]/form/div[2]/input\nAccess: http://localhost:4000/profile<PAYLOAD_0>\nWrite to /html/body/div[1]/div[3]/div[5]/div[1]/div[1]/div[2]/form/div[3]/input the value: <PAYLOAD_0>\nClick element: /html/body/div[1]/div[3]/div[5]/div[1]/div[1]/div[2]/form/div[3]/input\nAccess: http://localhost:4000/profile<PAYLOAD_0>\nWrite to /html/body/div[1]/div[3]/div[5]/div[1]/div[1]/div[2]/form/div[4]/input the value: <PAYLOAD_0>\nClick element: /html/body/div[1]/div[3]/div[5]/div[1]/div[1]/div[2]/form/div[4]/input\nAccess: http://localhost:4000/profile<PAYLOAD_0>\nWrite to /html/body/div[1]/div[3]/div[5]/div[1]/div[1]/div[2]/form/div[5]/input the value: <PAYLOAD_0>\nClick element: /html/body/div[1]/div[3]/div[5]/div[1]/div[1]/div[2]/form/div[5]/input\nAccess: http://localhost:4000/profile<PAYLOAD_0>\nWrite to /html/body/div[1]/div[3]/div[5]/div[1]/div[1]/div[2]/form/div[6]/input the value: <PAYLOAD_0>\nClick element: /html/body/div[1]/div[3]/div[5]/div[1]/div[1]/div[2]/form/div[6]/input\nAccess: http://localhost:4000/profile<PAYLOAD_0>\nWrite to /html/body/div[1]/div[3]/div[5]/div[1]/div[1]/div[2]/form/div[7]/input the value: <PAYLOAD_0>\nClick element: /html/body/div[1]/div[3]/div[5]/div[1]/div[1]/div[2]/form/div[7]/input\nAccess: http://localhost:4000/profile<PAYLOAD_0>\nWrite to /html/body/div[1]/div[3]/div[5]/div[1]/div[1]/div[2]/form/div[8]/input the value: <PAYLOAD_0>\nClick element: /html/body/div[1]/div[3]/div[5]/div[1]/div[1]/div[2]/form/div[8]/input\nAccess: http://localhost:4000/profile<PAYLOAD_0>\nWrite to /html/body/div[1]/div[3]/div[5]/div[1]/div[1]/div[2]/form/input[9] the value: <PAYLOAD_0>\nAccess: http://localhost:4000/profile<PAYLOAD_0>\nClick element: /html/body/div[1]/nav/div[1]/button\nAccess: http://localhost:4000/profile<PAYLOAD_0>\nClick element: /html/body/div[1]/div[3]/div[5]/div[1]/div[1]/div[2]/form/button\n"
+						},
+						{
+							"id": "1484",
+							"uri": "http://localhost:4000/login#jaVasCript:/*-/*`/*\\`/*'/*\"/**/(/* */oNcliCk=alert(5397) )//%0D%0A%0d%0a//</stYle/</titLe/</teXtarEa/</scRipt/--!>\\x3csVg/<sVg/oNloAd=alert(5397)//>\\x3e",
+							"nodeName": "http:\/\/localhost:4000\/login ()(_csrf,password,userName)",
+							"method": "POST",
+							"param": "",
+							"attack": "#jaVasCript:/*-/*`/*\\`/*'/*\"/**/(/* */oNcliCk=alert(5397) )//%0D%0A%0d%0a//</stYle/</titLe/</teXtarEa/</scRipt/--!>\\x3csVg/<sVg/oNloAd=alert(5397)//>\\x3e",
+							"evidence": "",
+							"otherinfo": "The following steps were done to trigger the DOM XSS:\nWith <PAYLOAD_0> as: #jaVasCript:/*-/*`/*\\`/*'/*\"/**/(/* */oNcliCk=alert(5397) )//%0D%0A%0d%0a//</stYle/</titLe/</teXtarEa/</scRipt/--!>\\x3csVg/<sVg/oNloAd=alert(5397)//>\\x3e\nAccess: http://localhost:4000/login<PAYLOAD_0>\nWrite to /html/body/div[1]/div[3]/div[4]/div[2]/div[3]/div[2]/form/div[1]/input the value: <PAYLOAD_0>\nClick element: /html/body/div[1]/div[3]/div[4]/div[2]/div[3]/div[2]/form/div[1]/input\nAccess: http://localhost:4000/login<PAYLOAD_0>\nWrite to /html/body/div[1]/div[3]/div[4]/div[2]/div[3]/div[2]/form/div[2]/input the value: <PAYLOAD_0>\nClick element: /html/body/div[1]/div[3]/div[4]/div[2]/div[3]/div[2]/form/div[2]/input\nAccess: http://localhost:4000/login<PAYLOAD_0>\nWrite to /html/body/div[1]/div[3]/div[4]/div[2]/div[3]/div[2]/form/input[3] the value: <PAYLOAD_0>\nAccess: http://localhost:4000/login<PAYLOAD_0>\nClick element: /html/body/div[1]/div[3]/div[4]/div[2]/div[3]/div[2]/form/div[3]/div[3]/button\n"
+						}
+					],
+					"count": "3",
+					"systemic": false,
+					"solution": "<p>Phase: Architecture and Design</p><p>Use a vetted library or framework that does not allow this weakness to occur or provides constructs that make this weakness easier to avoid.</p><p>Examples of libraries and frameworks that make it easier to generate properly encoded output include Microsoft's Anti-XSS library, the OWASP ESAPI Encoding module, and Apache Wicket.</p><p></p><p>Phases: Implementation; Architecture and Design</p><p>Understand the context in which your data will be used and the encoding that will be expected. This is especially important when transmitting data between different components, or when generating outputs that can contain multiple encodings at the same time, such as web pages or multi-part mail messages. Study all expected communication protocols and data representations to determine the required encoding strategies.</p><p>For any data that will be output to another web page, especially any data that was received from external inputs, use the appropriate encoding on all non-alphanumeric characters.</p><p>Consult the XSS Prevention Cheat Sheet for more details on the types of encoding and escaping that are needed.</p><p></p><p>Phase: Architecture and Design</p><p>For any security checks that are performed on the client side, ensure that these checks are duplicated on the server side, in order to avoid CWE-602. Attackers can bypass the client-side checks by modifying values after the checks have been performed, or by changing the client to remove the client-side checks entirely. Then, these modified values would be submitted to the server.</p><p></p><p>If available, use structured mechanisms that automatically enforce the separation between data and code. These mechanisms may be able to provide the relevant quoting, encoding, and validation automatically, instead of relying on the developer to provide this capability at every point where output is generated.</p><p></p><p>Phase: Implementation</p><p>For every web page that is generated, use and specify a character encoding such as ISO-8859-1 or UTF-8. When an encoding is not specified, the web browser may choose a different encoding by guessing which encoding is actually being used by the web page. This can cause the web browser to treat certain sequences as special, opening up the client to subtle XSS attacks. See CWE-116 for more mitigations related to encoding/escaping.</p><p></p><p>To help mitigate XSS attacks against the user's session cookie, set the session cookie to be HttpOnly. In browsers that support the HttpOnly feature (such as more recent versions of Internet Explorer and Firefox), this attribute can prevent the user's session cookie from being accessible to malicious client-side scripts that use document.cookie. This is not a complete solution, since HttpOnly is not supported by all browsers. More importantly, XMLHTTPRequest and other powerful browser technologies provide read access to HTTP headers, including the Set-Cookie header in which the HttpOnly flag is set.</p><p></p><p>Assume all input is malicious. Use an \"accept known good\" input validation strategy, i.e., use an allow list of acceptable inputs that strictly conform to specifications. Reject any input that does not strictly conform to specifications, or transform it into something that does. Do not rely exclusively on looking for malicious or malformed inputs (i.e., do not rely on a deny list). However, deny lists can be useful for detecting potential attacks or determining which inputs are so malformed that they should be rejected outright.</p><p></p><p>When performing input validation, consider all potentially relevant properties, including length, type of input, the full range of acceptable values, missing or extra inputs, syntax, consistency across related fields, and conformance to business rules. As an example of business rule logic, \"boat\" may be syntactically valid because it only contains alphanumeric characters, but it is not valid if you are expecting colors such as \"red\" or \"blue.\"</p><p></p><p>Ensure that you perform input validation at well-defined interfaces within the application. This will help protect the application even if a component is reused or moved elsewhere.</p><p>\t</p>",
+					"otherinfo": "<p>The following steps were done to trigger the DOM XSS:</p><p>With <PAYLOAD_0> as: #jaVasCript:/*-/*`/*\\`/*'/*\"/**/(/* */oNcliCk=alert(5397) )//%0D%0A%0d%0a//</stYle/</titLe/</teXtarEa/</scRipt/--!>\\x3csVg/<sVg/oNloAd=alert(5397)//>\\x3e</p><p>Access: http://localhost:4000/login<PAYLOAD_0></p><p>Write to /html/body/div[1]/div[3]/div[4]/div[2]/div[3]/div[2]/form/div[1]/input the value: <PAYLOAD_0></p><p>Click element: /html/body/div[1]/div[3]/div[4]/div[2]/div[3]/div[2]/form/div[1]/input</p><p>Access: http://localhost:4000/login<PAYLOAD_0></p><p>Write to /html/body/div[1]/div[3]/div[4]/div[2]/div[3]/div[2]/form/div[2]/input the value: <PAYLOAD_0></p><p>Click element: /html/body/div[1]/div[3]/div[4]/div[2]/div[3]/div[2]/form/div[2]/input</p><p>Access: http://localhost:4000/login<PAYLOAD_0></p><p>Write to /html/body/div[1]/div[3]/div[4]/div[2]/div[3]/div[2]/form/input[3] the value: <PAYLOAD_0></p><p>Access: http://localhost:4000/login<PAYLOAD_0></p><p>Click element: /html/body/div[1]/div[3]/div[4]/div[2]/div[3]/div[2]/form/div[3]/div[3]/button</p><p></p>",
+					"reference": "<p>https://community.owasp.org/attacks/xss/</p><p>https://cwe.mitre.org/data/definitions/79.html</p>",
+					"cweid": "79",
+					"wascid": "8",
+					"sourceid": "1591"
+				},
+				{
+					"pluginid": "40012",
+					"alertRef": "40012",
+					"alert": "Cross Site Scripting (Reflected)",
+					"name": "Cross Site Scripting (Reflected)",
+					"riskcode": "3",
+					"confidence": "2",
+					"riskdesc": "High (Medium)",
+					"desc": "<p>Cross-site Scripting (XSS) is an attack technique that involves echoing attacker-supplied code into a user's browser instance. A browser instance can be a standard web browser client, or a browser object embedded in a software product such as the browser within WinAmp, an RSS reader, or an email client. The code itself is usually written in HTML/JavaScript, but may also extend to VBScript, ActiveX, Java, Flash, or any other browser-supported technology.</p><p>When an attacker gets a user's browser to execute his/her code, the code will run within the security context (or zone) of the hosting web site. With this level of privilege, the code has the ability to read, modify and transmit any sensitive data accessible by the browser. A Cross-site Scripted user could have his/her account hijacked (cookie theft), their browser redirected to another location, or possibly shown fraudulent content delivered by the web site they are visiting. Cross-site Scripting attacks essentially compromise the trust relationship between a user and the web site. Applications utilizing browser object instances which load content from the file system may execute code under the local machine zone allowing for system compromise.</p><p></p><p>There are three types of Cross-site Scripting attacks: non-persistent, persistent and DOM-based.</p><p>Non-persistent attacks and DOM-based attacks require a user to either visit a specially crafted link laced with malicious code, or visit a malicious web page containing a web form, which when posted to the vulnerable site, will mount the attack. Using a malicious form will oftentimes take place when the vulnerable resource only accepts HTTP POST requests. In such a case, the form can be submitted automatically, without the victim's knowledge (e.g. by using JavaScript). Upon clicking on the malicious link or submitting the malicious form, the XSS payload will get echoed back and will get interpreted by the user's browser and execute. Another technique to send almost arbitrary requests (GET and POST) is by using an embedded client, such as Adobe Flash.</p><p>Persistent attacks occur when the malicious code is submitted to a web site where it's stored for a period of time. Examples of an attacker's favorite targets often include message board posts, web mail messages, and web chat software. The unsuspecting user is not required to interact with any additional site/link (e.g. an attacker site or a malicious link sent via email), just simply view the web page containing the code.</p>",
+					"instances":[ 
+						{
+							"id": "60",
+							"uri": "http://localhost:4000/login",
+							"nodeName": "http:\/\/localhost:4000\/login ()(_csrf,password,userName)",
+							"method": "POST",
+							"param": "userName",
+							"attack": "\"><scrIpt>alert(1);</scRipt>",
+							"evidence": "\"><scrIpt>alert(1);</scRipt>",
+							"otherinfo": ""
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>Phase: Architecture and Design</p><p>Use a vetted library or framework that does not allow this weakness to occur or provides constructs that make this weakness easier to avoid.</p><p>Examples of libraries and frameworks that make it easier to generate properly encoded output include Microsoft's Anti-XSS library, the OWASP ESAPI Encoding module, and Apache Wicket.</p><p></p><p>Phases: Implementation; Architecture and Design</p><p>Understand the context in which your data will be used and the encoding that will be expected. This is especially important when transmitting data between different components, or when generating outputs that can contain multiple encodings at the same time, such as web pages or multi-part mail messages. Study all expected communication protocols and data representations to determine the required encoding strategies.</p><p>For any data that will be output to another web page, especially any data that was received from external inputs, use the appropriate encoding on all non-alphanumeric characters.</p><p>Consult the XSS Prevention Cheat Sheet for more details on the types of encoding and escaping that are needed.</p><p></p><p>Phase: Architecture and Design</p><p>For any security checks that are performed on the client side, ensure that these checks are duplicated on the server side, in order to avoid CWE-602. Attackers can bypass the client-side checks by modifying values after the checks have been performed, or by changing the client to remove the client-side checks entirely. Then, these modified values would be submitted to the server.</p><p></p><p>If available, use structured mechanisms that automatically enforce the separation between data and code. These mechanisms may be able to provide the relevant quoting, encoding, and validation automatically, instead of relying on the developer to provide this capability at every point where output is generated.</p><p></p><p>Phase: Implementation</p><p>For every web page that is generated, use and specify a character encoding such as ISO-8859-1 or UTF-8. When an encoding is not specified, the web browser may choose a different encoding by guessing which encoding is actually being used by the web page. This can cause the web browser to treat certain sequences as special, opening up the client to subtle XSS attacks. See CWE-116 for more mitigations related to encoding/escaping.</p><p></p><p>To help mitigate XSS attacks against the user's session cookie, set the session cookie to be HttpOnly. In browsers that support the HttpOnly feature (such as more recent versions of Internet Explorer and Firefox), this attribute can prevent the user's session cookie from being accessible to malicious client-side scripts that use document.cookie. This is not a complete solution, since HttpOnly is not supported by all browsers. More importantly, XMLHTTPRequest and other powerful browser technologies provide read access to HTTP headers, including the Set-Cookie header in which the HttpOnly flag is set.</p><p></p><p>Assume all input is malicious. Use an \"accept known good\" input validation strategy, i.e., use an allow list of acceptable inputs that strictly conform to specifications. Reject any input that does not strictly conform to specifications, or transform it into something that does. Do not rely exclusively on looking for malicious or malformed inputs (i.e., do not rely on a deny list). However, deny lists can be useful for detecting potential attacks or determining which inputs are so malformed that they should be rejected outright.</p><p></p><p>When performing input validation, consider all potentially relevant properties, including length, type of input, the full range of acceptable values, missing or extra inputs, syntax, consistency across related fields, and conformance to business rules. As an example of business rule logic, \"boat\" may be syntactically valid because it only contains alphanumeric characters, but it is not valid if you are expecting colors such as \"red\" or \"blue.\"</p><p></p><p>Ensure that you perform input validation at well-defined interfaces within the application. This will help protect the application even if a component is reused or moved elsewhere.</p><p>\t</p>",
+					"otherinfo": "",
+					"reference": "<p>https://community.owasp.org/attacks/xss/</p><p>https://cwe.mitre.org/data/definitions/79.html</p>",
+					"cweid": "79",
+					"wascid": "8",
+					"sourceid": "524"
+				},
+				{
+					"pluginid": "20019",
+					"alertRef": "20019-1",
+					"alert": "External Redirect",
+					"name": "External Redirect",
+					"riskcode": "3",
+					"confidence": "2",
+					"riskdesc": "High (Medium)",
+					"desc": "<p>URL redirectors represent common functionality employed by web sites to forward an incoming request to an alternate resource. This can be done for a variety of reasons and is often done to allow resources to be moved within the directory structure and to avoid breaking functionality for users that request the resource at its previous location. URL redirectors may also be used to implement load balancing, leveraging abbreviated URLs or recording outgoing links. It is this last implementation which is often used in phishing attacks as described in the example below. URL redirectors do not necessarily represent a direct security vulnerability but can be abused by attackers trying to social engineer victims into believing that they are navigating to a site other than the true destination.</p>",
+					"instances":[ 
+						{
+							"id": "59",
+							"uri": "http://localhost:4000/learn?url=https%3A%2F%2F1559583396560194488.owasp.org",
+							"nodeName": "http:\/\/localhost:4000\/learn (url)",
+							"method": "GET",
+							"param": "url",
+							"attack": "https://1559583396560194488.owasp.org",
+							"evidence": "https://1559583396560194488.owasp.org",
+							"otherinfo": "The response contains a redirect in its Location header which allows an external Url to be set."
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>Assume all input is malicious. Use an \"accept known good\" input validation strategy, i.e., use an allow list of acceptable inputs that strictly conform to specifications. Reject any input that does not strictly conform to specifications, or transform it into something that does. Do not rely exclusively on looking for malicious or malformed inputs (i.e., do not rely on a deny list). However, deny lists can be useful for detecting potential attacks or determining which inputs are so malformed that they should be rejected outright.</p><p></p><p>When performing input validation, consider all potentially relevant properties, including length, type of input, the full range of acceptable values, missing or extra inputs, syntax, consistency across related fields, and conformance to business rules. As an example of business rule logic, \"boat\" may be syntactically valid because it only contains alphanumeric characters, but it is not valid if you are expecting colors such as \"red\" or \"blue.\"</p><p></p><p>Use an allow list of approved URLs or domains to be used for redirection.</p><p></p><p>Use an intermediate disclaimer page that provides the user with a clear warning that they are leaving your site. Implement a long timeout before the redirect occurs, or force the user to click on the link. Be careful to avoid XSS problems when generating the disclaimer page.</p><p></p><p>When the set of acceptable objects, such as filenames or URLs, is limited or known, create a mapping from a set of fixed input values (such as numeric IDs) to the actual filenames or URLs, and reject all other inputs.</p><p></p><p>For example, ID 1 could map to \"/login.asp\" and ID 2 could map to \"https://www.example.com/\". Features such as the ESAPI AccessReferenceMap provide this capability.</p><p></p><p>Understand all the potential areas where untrusted inputs can enter your software: parameters or arguments, cookies, anything read from the network, environment variables, reverse DNS lookups, query results, request headers, URL components, e-mail, files, databases, and any external systems that provide data to the application. Remember that such inputs may be obtained indirectly through API calls.</p><p></p><p>Many open redirect problems occur because the programmer assumed that certain inputs could not be modified, such as cookies and hidden form fields.</p>",
+					"otherinfo": "<p>The response contains a redirect in its Location header which allows an external Url to be set.</p>",
+					"reference": "<p>https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html</p><p>https://cwe.mitre.org/data/definitions/601.html</p>",
+					"cweid": "601",
+					"wascid": "38",
+					"sourceid": "411"
+				},
+				{
+					"pluginid": "10028",
+					"alertRef": "10028",
+					"alert": "Off-site Redirect",
+					"name": "Off-site Redirect",
+					"riskcode": "3",
+					"confidence": "2",
+					"riskdesc": "High (Medium)",
+					"desc": "<p>Open redirects are one of the OWASP 2010 Top Ten vulnerabilities. This check looks at user-supplied input in query string parameters and POST data to identify where open redirects might be possible. Open redirects occur when an application allows user-supplied input (e.g. https://nottrusted.com) to control an off-site destination. This is generally a pretty accurate way to find where 301 or 302 redirects could be exploited by spammers or phishing attacks.</p><p></p><p>For example an attacker could supply a user with the following link: https://example.com/example.php?url=https://malicious.example.com.</p><p></p><p>NOTE: For the purposes of the passive check the authority portion of the origin and destination were compared. Manual testing may be required to validate the impact of this finding.</p>",
+					"instances":[ 
+						{
+							"id": "32",
+							"uri": "http://localhost:4000/learn?url=https://www.khanacademy.org/economics-finance-domain/core-finance/investment-vehicles-tutorial/ira-401ks/v/traditional-iras",
+							"nodeName": "http:\/\/localhost:4000\/learn (url)",
+							"method": "GET",
+							"param": "url",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "The 301 or 302 response to a request for the following URL appeared to contain user input in the location header:\n\nhttp://localhost:4000/learn?url=https://www.khanacademy.org/economics-finance-domain/core-finance/investment-vehicles-tutorial/ira-401ks/v/traditional-iras\n\nThe user input found was:\n\nurl=https://www.khanacademy.org/economics-finance-domain/core-finance/investment-vehicles-tutorial/ira-401ks/v/traditional-iras\n\nThe context was:\n\nhttps://www.khanacademy.org/economics-finance-domain/core-finance/investment-vehicles-tutorial/ira-401ks/v/traditional-iras"
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>To avoid the open redirect vulnerability, parameters of the application script/program must be validated before sending 302 HTTP code (redirect) to the client browser. Implement safe redirect functionality that only redirects to relative URI's, or a list of trusted domains.</p>",
+					"otherinfo": "<p>The 301 or 302 response to a request for the following URL appeared to contain user input in the location header:</p><p></p><p>http://localhost:4000/learn?url=https://www.khanacademy.org/economics-finance-domain/core-finance/investment-vehicles-tutorial/ira-401ks/v/traditional-iras</p><p></p><p>The user input found was:</p><p></p><p>url=https://www.khanacademy.org/economics-finance-domain/core-finance/investment-vehicles-tutorial/ira-401ks/v/traditional-iras</p><p></p><p>The context was:</p><p></p><p>https://www.khanacademy.org/economics-finance-domain/core-finance/investment-vehicles-tutorial/ira-401ks/v/traditional-iras</p>",
+					"reference": "<p>https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html</p><p>https://cwe.mitre.org/data/definitions/601.html</p>",
+					"cweid": "601",
+					"wascid": "38",
+					"sourceid": "30"
+				},
+				{
+					"pluginid": "10055",
+					"alertRef": "10055-13",
+					"alert": "CSP: Failure to Define Directive with No Fallback",
+					"name": "CSP: Failure to Define Directive with No Fallback",
+					"riskcode": "2",
+					"confidence": "3",
+					"riskdesc": "Medium (High)",
+					"desc": "<p>The Content Security Policy fails to define one of the directives that has no fallback. Missing/excluding them is the same as allowing anything.</p>",
+					"instances":[ 
+						{
+							"id": "4",
+							"uri": "http://localhost:4000/allocations",
+							"nodeName": "http:\/\/localhost:4000\/allocations",
+							"method": "GET",
+							"param": "Content-Security-Policy",
+							"attack": "",
+							"evidence": "default-src 'self'",
+							"otherinfo": "The directive(s): frame-ancestors, form-action, base-uri is/are among the directives that do not fallback to default-src."
+						},
+						{
+							"id": "5",
+							"uri": "http://localhost:4000/robots.txt",
+							"nodeName": "http:\/\/localhost:4000\/robots.txt",
+							"method": "GET",
+							"param": "Content-Security-Policy",
+							"attack": "",
+							"evidence": "default-src 'self'",
+							"otherinfo": "The directive(s): frame-ancestors, form-action, base-uri is/are among the directives that do not fallback to default-src."
+						},
+						{
+							"id": "6",
+							"uri": "http://localhost:4000/sitemap.xml",
+							"nodeName": "http:\/\/localhost:4000\/sitemap.xml",
+							"method": "GET",
+							"param": "Content-Security-Policy",
+							"attack": "",
+							"evidence": "default-src 'self'",
+							"otherinfo": "The directive(s): frame-ancestors, form-action, base-uri is/are among the directives that do not fallback to default-src."
+						}
+					],
+					"count": "3",
+					"systemic": false,
+					"solution": "<p>Ensure that your web server, application server, load balancer, etc. is properly configured to set the Content-Security-Policy header.</p>",
+					"otherinfo": "<p>The directive(s): frame-ancestors, form-action, base-uri is/are among the directives that do not fallback to default-src.</p>",
+					"reference": "<p>https://www.w3.org/TR/CSP/</p><p>https://caniuse.com/#search=content+security+policy</p><p>https://content-security-policy.com/</p><p>https://github.com/HtmlUnit/htmlunit-csp</p><p>https://web.dev/articles/csp#resource-options</p>",
+					"cweid": "693",
+					"wascid": "15",
+					"sourceid": "18"
+				},
+				{
+					"pluginid": "10038",
+					"alertRef": "10038-1",
+					"alert": "Content Security Policy (CSP) Header Not Set",
+					"name": "Content Security Policy (CSP) Header Not Set",
+					"riskcode": "2",
+					"confidence": "3",
+					"riskdesc": "Medium (High)",
+					"desc": "<p>Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks, including Cross Site Scripting (XSS) and data injection attacks. These attacks are used for everything from data theft to site defacement or distribution of malware. CSP provides a set of standard HTTP headers that allow website owners to declare approved sources of content that browsers should be allowed to load on that page \u2014 covered types are JavaScript, CSS, HTML frames, fonts, images and embeddable objects such as Java applets, ActiveX, audio and video files.</p>",
+					"instances":[ 
+						{
+							"id": "9",
+							"uri": "http://localhost:4000",
+							"nodeName": "http:\/\/localhost:4000",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "3",
+							"uri": "http://localhost:4000/allocations/2?threshold=1",
+							"nodeName": "http:\/\/localhost:4000\/allocations\/2 (threshold)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "21",
+							"uri": "http://localhost:4000/memos",
+							"nodeName": "http:\/\/localhost:4000\/memos",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "11",
+							"uri": "http://localhost:4000/contributions",
+							"nodeName": "http:\/\/localhost:4000\/contributions ()(afterTax,preTax,roth)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "7",
+							"uri": "http://localhost:4000/memos",
+							"nodeName": "http:\/\/localhost:4000\/memos ()(memo)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "<p>Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.</p>",
+					"otherinfo": "",
+					"reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP</p><p>https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html</p><p>https://www.w3.org/TR/CSP/</p><p>https://w3c.github.io/webappsec-csp/</p><p>https://web.dev/articles/csp</p><p>https://caniuse.com/#feat=contentsecuritypolicy</p><p>https://content-security-policy.com/</p>",
+					"cweid": "693",
+					"wascid": "15",
+					"sourceid": "19"
+				},
+				{
+					"pluginid": "10003",
+					"alertRef": "10003",
+					"alert": "Vulnerable JS Library",
+					"name": "Vulnerable JS Library",
+					"riskcode": "2",
+					"confidence": "2",
+					"riskdesc": "Medium (Medium)",
+					"desc": "<p>The identified library appears to be vulnerable.</p>",
+					"instances":[ 
+						{
+							"id": "43",
+							"uri": "http://localhost:4000/vendor/bootstrap/bootstrap.js",
+							"nodeName": "http:\/\/localhost:4000\/vendor\/bootstrap\/bootstrap.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "* Bootstrap v3.0.0",
+							"otherinfo": "The identified library bootstrap, version 3.0.0 is vulnerable.\nCVE-2019-8331\nCVE-2018-14040\nCVE-2018-20677\nCVE-2018-20676\nCVE-2018-14042\nCVE-2016-10735\nCVE-2024-6485\nhttps://github.com/twbs/bootstrap/issues/28236\nhttps://nvd.nist.gov/vuln/detail/CVE-2024-6485\nhttps://www.herodevs.com/vulnerability-directory/cve-2024-6485\nhttps://github.com/twbs/bootstrap/issues/20184\nhttps://github.com/advisories/GHSA-vxmc-5x29-h64v\nhttps://github.com/advisories/GHSA-ph58-4vrj-w6hr\nhttps://github.com/twbs/bootstrap\nhttps://github.com/twbs/bootstrap/issues/20631\nhttps://github.com/advisories/GHSA-4p24-vmcr-4gqj\nhttps://github.com/advisories/GHSA-9v3m-8fp8-mj99\nhttps://nvd.nist.gov/vuln/detail/CVE-2018-20676\n"
+						},
+						{
+							"id": "42",
+							"uri": "http://localhost:4000/vendor/jquery.min.js",
+							"nodeName": "http:\/\/localhost:4000\/vendor\/jquery.min.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "/*! jQuery v1.10.2",
+							"otherinfo": "The identified library jquery, version 1.10.2 is vulnerable.\nCVE-2020-11023\nCVE-2015-9251\nCVE-2019-11358\nhttps://github.com/jquery/jquery/issues/2432\nhttp://blog.jquery.com/2016/01/08/jquery-2-2-and-1-12-released/\nhttp://research.insecurelabs.org/jquery/test/\nhttps://blog.jquery.com/2019/04/10/jquery-3-4-0-released/\nhttps://nvd.nist.gov/vuln/detail/CVE-2019-11358\nhttps://github.com/advisories/GHSA-rmxg-73gg-4p98\nhttps://nvd.nist.gov/vuln/detail/CVE-2015-9251\nhttps://github.com/jquery/jquery/commit/753d591aea698e57d6db58c9f722cd0808619b1b\nhttps://bugs.jquery.com/ticket/11974\nhttps://github.com/jquery/jquery.com/issues/162\nhttps://blog.jquery.com/2020/04/10/jquery-3-5-0-released/\n"
+						}
+					],
+					"count": "2",
+					"systemic": false,
+					"solution": "<p>Upgrade to the latest version of the affected library.</p>",
+					"otherinfo": "<p>The identified library bootstrap, version 3.0.0 is vulnerable.</p><p>CVE-2019-8331</p><p>CVE-2018-14040</p><p>CVE-2018-20677</p><p>CVE-2018-20676</p><p>CVE-2018-14042</p><p>CVE-2016-10735</p><p>CVE-2024-6485</p><p>https://github.com/twbs/bootstrap/issues/28236</p><p>https://nvd.nist.gov/vuln/detail/CVE-2024-6485</p><p>https://www.herodevs.com/vulnerability-directory/cve-2024-6485</p><p>https://github.com/twbs/bootstrap/issues/20184</p><p>https://github.com/advisories/GHSA-vxmc-5x29-h64v</p><p>https://github.com/advisories/GHSA-ph58-4vrj-w6hr</p><p>https://github.com/twbs/bootstrap</p><p>https://github.com/twbs/bootstrap/issues/20631</p><p>https://github.com/advisories/GHSA-4p24-vmcr-4gqj</p><p>https://github.com/advisories/GHSA-9v3m-8fp8-mj99</p><p>https://nvd.nist.gov/vuln/detail/CVE-2018-20676</p><p></p>",
+					"reference": "<p>https://owasp.org/Top10/2021/A06_2021-Vulnerable_and_Outdated_Components/</p>",
+					"cweid": "1395",
+					"wascid": "-1",
+					"sourceid": "58"
+				},
+				{
+					"pluginid": "90022",
+					"alertRef": "90022",
+					"alert": "Application Error Disclosure",
+					"name": "Application Error Disclosure",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>This page contains an error/warning message that may disclose sensitive information like the location of the file that produced the unhandled exception. This information can be used to launch further attacks against the web application. The alert could be a false positive if the error message is found inside a documentation page.</p>",
+					"instances":[ 
+						{
+							"id": "2",
+							"uri": "http://localhost:4000/allocations/2?threshold=1",
+							"nodeName": "http:\/\/localhost:4000\/allocations\/2 (threshold)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "HTTP/1.1 500 Internal Server Error",
+							"otherinfo": ""
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>Review the source code of this page. Implement custom error pages. Consider implementing a mechanism to provide a unique error reference/identifier to the client (browser) while logging the details on the server side and not exposing them to the user.</p>",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "550",
+					"wascid": "13",
+					"sourceid": "6"
+				},
+				{
+					"pluginid": "10017",
+					"alertRef": "10017",
+					"alert": "Cross-Domain JavaScript Source File Inclusion",
+					"name": "Cross-Domain JavaScript Source File Inclusion",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>The page includes one or more script files from a third-party domain.</p>",
+					"instances":[ 
+						{
+							"id": "10",
+							"uri": "http://localhost:4000",
+							"nodeName": "http:\/\/localhost:4000",
+							"method": "GET",
+							"param": "http://\" + (location.host || \"localhost\").split(\":\")[0] + \":35729/livereload.js",
+							"attack": "",
+							"evidence": "<script src='http://\" + (location.host || \"localhost\").split(\":\")[0] + \":35729/livereload.js'></\" + \"script>\");</script>",
+							"otherinfo": ""
+						},
+						{
+							"id": "25",
+							"uri": "http://localhost:4000/contributions",
+							"nodeName": "http:\/\/localhost:4000\/contributions",
+							"method": "GET",
+							"param": "http://\" + (location.host || \"localhost\").split(\":\")[0] + \":35729/livereload.js",
+							"attack": "",
+							"evidence": "<script src='http://\" + (location.host || \"localhost\").split(\":\")[0] + \":35729/livereload.js'></\" + \"script>\");</script>",
+							"otherinfo": ""
+						},
+						{
+							"id": "22",
+							"uri": "http://localhost:4000/memos",
+							"nodeName": "http:\/\/localhost:4000\/memos",
+							"method": "GET",
+							"param": "http://\" + (location.host || \"localhost\").split(\":\")[0] + \":35729/livereload.js",
+							"attack": "",
+							"evidence": "<script src='http://\" + (location.host || \"localhost\").split(\":\")[0] + \":35729/livereload.js'></\" + \"script>\");</script>",
+							"otherinfo": ""
+						},
+						{
+							"id": "14",
+							"uri": "http://localhost:4000/contributions",
+							"nodeName": "http:\/\/localhost:4000\/contributions ()(afterTax,preTax,roth)",
+							"method": "POST",
+							"param": "http://\" + (location.host || \"localhost\").split(\":\")[0] + \":35729/livereload.js",
+							"attack": "",
+							"evidence": "<script src='http://\" + (location.host || \"localhost\").split(\":\")[0] + \":35729/livereload.js'></\" + \"script>\");</script>",
+							"otherinfo": ""
+						},
+						{
+							"id": "8",
+							"uri": "http://localhost:4000/memos",
+							"nodeName": "http:\/\/localhost:4000\/memos ()(memo)",
+							"method": "POST",
+							"param": "http://\" + (location.host || \"localhost\").split(\":\")[0] + \":35729/livereload.js",
+							"attack": "",
+							"evidence": "<script src='http://\" + (location.host || \"localhost\").split(\":\")[0] + \":35729/livereload.js'></\" + \"script>\");</script>",
+							"otherinfo": ""
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "<p>Ensure JavaScript source files are loaded from only trusted sources, and the sources can't be controlled by end users of the application.</p>",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "829",
+					"wascid": "15",
+					"sourceid": "19"
+				},
+				{
+					"pluginid": "10111",
+					"alertRef": "10111",
+					"alert": "Authentication Request Identified",
+					"name": "Authentication Request Identified",
+					"riskcode": "0",
+					"confidence": "3",
+					"riskdesc": "Informational (High)",
+					"desc": "<p>The given request has been identified as an authentication request. The 'Other Info' field contains a set of key=value lines which identify any relevant fields. If the request is in a context which has an Authentication Method set to \"Auto-Detect\" then this rule will change the authentication to match the request identified.</p>",
+					"instances":[ 
+						{
+							"id": "1",
+							"uri": "http://localhost:4000/login",
+							"nodeName": "http:\/\/localhost:4000\/login ()(_csrf,password,userName)",
+							"method": "POST",
+							"param": "userName",
+							"attack": "",
+							"evidence": "password",
+							"otherinfo": "userParam=userName\nuserValue=user1\npasswordParam=password"
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>This is an informational alert rather than a vulnerability and so there is nothing to fix.</p>",
+					"otherinfo": "<p>userParam=userName</p><p>userValue=user1</p><p>passwordParam=password</p>",
+					"reference": "<p>https://www.zaproxy.org/docs/desktop/addons/authentication-helper/auth-req-id/</p>",
+					"cweid": "-1",
+					"wascid": "-1",
+					"sourceid": "69"
+				},
+				{
+					"pluginid": "10027",
+					"alertRef": "10027",
+					"alert": "Information Disclosure - Suspicious Comments",
+					"name": "Information Disclosure - Suspicious Comments",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The response appears to contain suspicious comments which may help an attacker.</p>",
+					"instances":[ 
+						{
+							"id": "38",
+							"uri": "http://localhost:4000/allocations/2",
+							"nodeName": "http:\/\/localhost:4000\/allocations\/2",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "   The attacker, or user should not be able ",
+							"otherinfo": "The following pattern was used: \\bUSER\\b and was detected in likely comment: \"<!--Fix for A1 - 2 NoSQL Injection - Provide validation for input.\n                        Adhering to defence in depth, on the \", see evidence field for the suspicious comment/snippet."
+						},
+						{
+							"id": "40",
+							"uri": "http://localhost:4000/profile",
+							"nodeName": "http:\/\/localhost:4000\/profile",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<!-- @FIXME use a properly esca",
+							"otherinfo": "The following pattern was used: \\bFIXME\\b and was detected in likely comment: \"<!-- @FIXME use a properly escaped variable that matches the URL context, for example\n                    refer to a firstNameSa\", see evidence field for the suspicious comment/snippet."
+						}
+					],
+					"count": "2",
+					"systemic": false,
+					"solution": "<p>Remove all comments that return information that may help an attacker and fix any underlying problems they refer to.</p>",
+					"otherinfo": "<p>The following pattern was used: \\bUSER\\b and was detected in likely comment: \"<!--Fix for A1 - 2 NoSQL Injection - Provide validation for input.</p><p>                        Adhering to defence in depth, on the \", see evidence field for the suspicious comment/snippet.</p>",
+					"reference": "",
+					"cweid": "615",
+					"wascid": "13",
+					"sourceid": "31"
+				},
+				{
+					"pluginid": "10109",
+					"alertRef": "10109",
+					"alert": "Modern Web Application",
+					"name": "Modern Web Application",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The application appears to be a modern web application. If you need to explore it automatically then the Client Spider may well be more effective than the standard one.</p>",
+					"instances":[ 
+						{
+							"id": "16",
+							"uri": "http://localhost:4000",
+							"nodeName": "http:\/\/localhost:4000",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<script src=\"/vendor/html5shiv.js\"><![endif]-->\n</head>\n\n<body>\n\n    <div id=\"wrapper\">\n\n        <!-- Sidebar -->\n        <nav class=\"navbar navbar-inverse navbar-fixed-top\" role=\"navigation\">\n            <!-- Brand and toggle get grouped for better mobile display -->\n            <div class=\"navbar-header\">\n                <button type=\"button\" class=\"navbar-toggle\" data-toggle=\"collapse\" data-target=\".navbar-ex1-collapse\">\n                    <span class=\"sr-only\">Toggle navigation</span>\n                    <span class=\"icon-bar\"></span>\n                    <span class=\"icon-bar\"></span>\n                    <span class=\"icon-bar\"></span>\n                </button>\n                <a class=\"navbar-brand\" href=\"/dashboard\">\n                    <span style=\"font-size: x-large\">\n                        <span class=\"fa fa-bullseye\"></span>Retire<b>Easy</b>\n                    </span>\n                    <span style=\"font-size: medium\">Employee Retirement Savings Management</span>\n                </a>\n            </div>\n\n            <!--  Nav Links-->\n            <div class=\"collapse navbar-collapse navbar-ex1-collapse\">\n                <!--  side nav -->\n                <ul class=\"nav navbar-nav side-nav\">\n                    \n                    <li><a id=\"dashboard-menu-link\" href=\"/\"><i class=\"fa fa-dashboard\"></i> Dashboard</a>\n                    </li>\n                    <li><a id=\"contributions-menu-link\" href=\"/contributions\"><i class=\"fa fa-bar-chart-o\"></i> Contributions</a>\n                    </li>\n                    <li><a id=\"allocations-menu-link\" href=\"/allocations/2\"><i class=\"fa fa-table\"></i> Allocations</a>\n                    </li>\n                    <li><a id=\"memos-menu-link\" href=\"/memos\"><i class=\"fa fa-table\"></i> Memos</a>\n                    </li>\n                    <li><a id=\"profile-menu-link\" href=\"/profile\"><i class=\"fa fa-user\"></i> Profile</a>\n                    </li>\n                    <li><a id=\"learn-menu-link\" target=\"_blank\" href=\"/learn?url=https://www.khanacademy.org/economics-finance-domain/core-finance/investment-vehicles-tutorial/ira-401ks/v/traditional-iras\"><i class=\"fa fa-edit\"></i> Learning Resources</a>\n                    </li>\n                    <li><a id=\"research-menu-link\" href=\"/research\"><i class=\"fa fa-table\"></i> Research</a>\n                    </li>\n                    \n                    <li><a id=\"logout-menu-link\" href=\"/logout\"><i class=\"fa fa-power-off\"></i> Logout</a>\n                    </li>\n                </ul>\n\n                <!-- top nav -->\n                <ul class=\"nav navbar-nav navbar-right navbar-user\">\n\n                    <li class=\"dropdown user-dropdown\">\n                        <a href=\"#\" class=\"dropdown-toggle\" data-toggle=\"dropdown\"><i class=\"fa fa-user\"></i> John Doe <b class=\"caret\"></b></a>\n                        <ul class=\"dropdown-menu\">\n                            \n                            <li><a href=\"/profile\"><i class=\"fa fa-user\"></i> Profile</a>\n                            </li>\n                            <li class=\"divider\"></li>\n                            \n                            <li><a href=\"/logout\"><i class=\"fa fa-power-off\"></i> Log Out</a>\n                            </li>\n                        </ul>\n                    </li>\n                </ul>\n            </div>\n            <!-- /.navbar-collapse -->\n        </nav>\n\n        <div id=\"page-wrapper\">\n\n            <div class=\"row\">\n                <div class=\"col-lg-12\">\n                    <!-- <h1> <small>Dashboard</small></h1> -->\n                    <ol class=\"breadcrumb\">\n                        <li class=\"active\"><i class=\"fa\"></i> Dashboard</li>\n                    </ol>\n                </div>\n            </div>\n            <!-- /.row -->\n\n            \n<div class=\"row\">\n    <div class=\"col-lg-12\">\n        <div class=\"panel panel-danger\">\n            <div class=\"panel-heading\">\n                <div class=\"row\">\n                    <div class=\"col-xs-1\">\n                        <i class=\"fa fa-comments fa-5x\"></i>\n                    </div>\n                    <div class=\"col-xs-11\">\n                        <p class=\"announcement-text\">Experts recommend having <b>80%</b> income replacement saved for retirement. You are estimated to have <b>61%</b> income replacement given your current information and contribution rate.</p>\n                        <p class=\"announcement-text\">The amount you're contributing to your retirement plan really does matter. Consider changing your contribution rate.</p>\n                    </div>\n                </div>\n            </div>\n            <a href=\"/contributions\">\n                <div class=\"panel-footer announcement-bottom\">\n                    <div class=\"row\">\n                        <div class=\"col-xs-6\">\n                            Update Contributions\n                        </div>\n                        <div class=\"col-xs-6 text-right\">\n                            <i class=\"fa fa-arrow-circle-right\"></i>\n                        </div>\n                    </div>\n                </div>\n            </a>\n        </div>\n    </div>\n</div>\n<div class=\"row\">\n    <div class=\"col-lg-4\">\n        <div class=\"panel panel-success\">\n            <div class=\"panel-heading\">\n                <div class=\"row\">\n                    <div class=\"col-xs-1\">\n                        <i class=\"fa fa-usd fa-5x\"></i>\n                    </div>\n                    <div class=\"col-xs-11\">\n                        <p class=\"announcement-heading text-right\">$89,925.12</p>\n                        <p class=\"announcement-text\">Total Retirement Savings</p>\n                    </div>\n                </div>\n            </div>\n            <a href=\"#\">\n                <div class=\"panel-footer announcement-bottom\">\n                    <div class=\"row\">\n                        <div class=\"col-xs-3\">\n\n                        </div>\n                        <div class=\"col-xs-9 text-right\">\n\n                        </div>\n                    </div>\n                </div>\n            </a>\n        </div>\n    </div>\n    <div class=\"col-lg-4\">\n        <div class=\"panel panel-warning\">\n            <div class=\"panel-heading\">\n                <div class=\"row\">\n                    <div class=\"col-xs-1\">\n                        <i class=\"fa fa-check fa-5x\"></i>\n                    </div>\n                    <div class=\"col-xs-11\">\n                        <p class=\"announcement-heading text-right\">$20,600</p>\n                        <p class=\"announcement-text\">Required Retirement Income / Month</p>\n                    </div>\n                </div>\n            </div>\n            <a href=\"#\">\n                <div class=\"panel-footer announcement-bottom\">\n\n                </div>\n            </a>\n        </div>\n    </div>\n    <div class=\"col-lg-4\">\n        <div class=\"panel panel-danger\">\n            <div class=\"panel-heading\">\n                <div class=\"row\">\n                    <div class=\"col-xs-1\">\n                        <i class=\"fa fa-tasks fa-5x\"></i>\n                    </div>\n                    <div class=\"col-xs-11\">\n                        <p class=\"announcement-heading text-right\">$15,630</p>\n                        <p class=\"announcement-text\">Estimated Retirement Income / Month</p>\n                    </div>\n                </div>\n            </div>\n            <a href=\"#\">\n                <div class=\"panel-footer announcement-bottom\">\n\n                </div>\n            </a>\n        </div>\n    </div>\n\n</div>\n<!-- /.row -->\n\n<div class=\"row\">\n    <div class=\"col-lg-12\">\n        <div class=\"panel panel-primary\">\n            <div class=\"panel-heading\">\n                <h3 class=\"panel-title\"><i class=\"fa fa-bar-chart-o\"></i> Portfolio Performance Statistics</h3>\n            </div>\n            <div class=\"panel-body\">\n                <div id=\"morris-chart-area\"></div>\n            </div>\n        </div>\n    </div>\n</div>\n<!-- /.row -->\n\n\n\n\n        </div>\n        <!-- /#page-wrapper -->\n    </div>\n    <!-- /#wrapper -->\n\n    <!-- Bootstrap core JavaScript -->\n    <script src=\"/vendor/jquery.min.js\"></script>",
+							"otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+						},
+						{
+							"id": "28",
+							"uri": "http://localhost:4000/contributions",
+							"nodeName": "http:\/\/localhost:4000\/contributions",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<script src=\"/vendor/html5shiv.js\"><![endif]-->\n</head>\n\n<body>\n\n    <div id=\"wrapper\">\n\n        <!-- Sidebar -->\n        <nav class=\"navbar navbar-inverse navbar-fixed-top\" role=\"navigation\">\n            <!-- Brand and toggle get grouped for better mobile display -->\n            <div class=\"navbar-header\">\n                <button type=\"button\" class=\"navbar-toggle\" data-toggle=\"collapse\" data-target=\".navbar-ex1-collapse\">\n                    <span class=\"sr-only\">Toggle navigation</span>\n                    <span class=\"icon-bar\"></span>\n                    <span class=\"icon-bar\"></span>\n                    <span class=\"icon-bar\"></span>\n                </button>\n                <a class=\"navbar-brand\" href=\"/dashboard\">\n                    <span style=\"font-size: x-large\">\n                        <span class=\"fa fa-bullseye\"></span>Retire<b>Easy</b>\n                    </span>\n                    <span style=\"font-size: medium\">Employee Retirement Savings Management</span>\n                </a>\n            </div>\n\n            <!--  Nav Links-->\n            <div class=\"collapse navbar-collapse navbar-ex1-collapse\">\n                <!--  side nav -->\n                <ul class=\"nav navbar-nav side-nav\">\n                    \n                    <li><a id=\"dashboard-menu-link\" href=\"/\"><i class=\"fa fa-dashboard\"></i> Dashboard</a>\n                    </li>\n                    <li><a id=\"contributions-menu-link\" href=\"/contributions\"><i class=\"fa fa-bar-chart-o\"></i> Contributions</a>\n                    </li>\n                    <li><a id=\"allocations-menu-link\" href=\"/allocations/2\"><i class=\"fa fa-table\"></i> Allocations</a>\n                    </li>\n                    <li><a id=\"memos-menu-link\" href=\"/memos\"><i class=\"fa fa-table\"></i> Memos</a>\n                    </li>\n                    <li><a id=\"profile-menu-link\" href=\"/profile\"><i class=\"fa fa-user\"></i> Profile</a>\n                    </li>\n                    <li><a id=\"learn-menu-link\" target=\"_blank\" href=\"/learn?url=https://www.khanacademy.org/economics-finance-domain/core-finance/investment-vehicles-tutorial/ira-401ks/v/traditional-iras\"><i class=\"fa fa-edit\"></i> Learning Resources</a>\n                    </li>\n                    <li><a id=\"research-menu-link\" href=\"/research\"><i class=\"fa fa-table\"></i> Research</a>\n                    </li>\n                    \n                    <li><a id=\"logout-menu-link\" href=\"/logout\"><i class=\"fa fa-power-off\"></i> Logout</a>\n                    </li>\n                </ul>\n\n                <!-- top nav -->\n                <ul class=\"nav navbar-nav navbar-right navbar-user\">\n\n                    <li class=\"dropdown user-dropdown\">\n                        <a href=\"#\" class=\"dropdown-toggle\" data-toggle=\"dropdown\"><i class=\"fa fa-user\"></i> John Doe <b class=\"caret\"></b></a>\n                        <ul class=\"dropdown-menu\">\n                            \n                            <li><a href=\"/profile\"><i class=\"fa fa-user\"></i> Profile</a>\n                            </li>\n                            <li class=\"divider\"></li>\n                            \n                            <li><a href=\"/logout\"><i class=\"fa fa-power-off\"></i> Log Out</a>\n                            </li>\n                        </ul>\n                    </li>\n                </ul>\n            </div>\n            <!-- /.navbar-collapse -->\n        </nav>\n\n        <div id=\"page-wrapper\">\n\n            <div class=\"row\">\n                <div class=\"col-lg-12\">\n                    <!-- <h1> <small>Contributions</small></h1> -->\n                    <ol class=\"breadcrumb\">\n                        <li class=\"active\"><i class=\"fa\"></i> Contributions</li>\n                    </ol>\n                </div>\n            </div>\n            <!-- /.row -->\n\n            \n<div class=\"row\">\n    <div class=\"col-lg-12\">\n\n         \n    </div>\n</div>\n\n\n<div class=\"row\">\n    <div class=\"col-lg-12\">\n\n        <div class=\"panel panel-info\">\n            <div class=\"panel-heading\">\n                <h3 class=\"panel-title\">\n                    This screen allows you to change the\n                    <strong>payroll percentages</strong> deducted from your paycheck for each\n                    <strong>contribution type</strong>.\n                </h3>\n            </div>\n            <div class=\"panel-body\">\n\n\n\n                <div class=\"table-responsive\">\n                    <form method=\"POST\" action=\"/contributions\">\n                        <table class=\"table table-bordered table-hover tablesorter\">\n                            <thead>\n                                <tr>\n                                    <th>Contribution Type</th>\n                                    <th>Payroll Contribution Percent\n                                        <br>(per pay period)\n                                        <br>\n                                    </th>\n                                    <th>New Payroll Contribution Percent\n                                        <br>(per pay period)\n                                        <br>\n                                    </th>\n                                </tr>\n                            </thead>\n                            <tbody>\n\n                                <tr>\n                                    <td>Employee Pre-Tax</td>\n                                    <td>2 %</td>\n                                    <td>\n                                        <input type=\"text\" name=\"preTax\" value=\"0\"></input>\n                                        <span>%</span>\n                                    </td>\n                                </tr>\n                                <tr>\n                                    <td>Roth Contribution</td>\n                                    <td>2 %</td>\n                                    <td>\n                                        <input type=\"text\" name=\"roth\" value=\"0\"></input>\n                                        <span>%</span>\n                                    </td>\n                                </tr>\n                                <tr>\n                                    <td>Employee After Tax</td>\n                                    <td>2 %</td>\n                                    <td>\n                                        <input type=\"text\" name=\"afterTax\" value=\"0\"></input>\n                                        <span>%</span>\n                                    </td>\n                                </tr>\n                            </tbody>\n                        </table>\n                        <!-- Fix for A8 - CSRF -->\n                        <!--\n                        <input type=\"hidden\" name=\"_csrf\" value=\"\"></input>\n                        -->\n                        <button type=\"submit\" class=\"btn btn-default\">Submit</button>\n\n                    </form>\n                </div>\n            </div>\n\n        </div>\n        <!-- /.row -->\n    </div>\n</div>\n\n<div class=\"row\">\n    <div class=\"col-lg-12\">\n\n        <div class=\"panel panel-default\">\n            <div class=\"panel-heading\">\n                <strong>Reminder:</strong>\n            </div>\n            <div class=\"panel-body\">\n\n                <p>All transactions are subject to plan provisions.</p>\n                <a name=\"Instructions\"></a>\n                <p>\n                    <strong>Instructions:</strong>\n                </p>\n                <ol class=\"normalText\">\n                    <li>Choose a new payroll contribution.</li>\n                    <li>Click the Submit button.</li>\n                </ol>\n                <p>\n                    <strong>Need Help?</strong>\n                </p>\n                <p>If you think you made a mistake or you need more information about this transaction, contact the Retirement Service Center\n                    <br>at\n                    <span style=\"white-space:nowrap;\">1-888-888-8888</span>.</p>\n            </div>\n        </div>\n\n    </div>\n</div>\n\n\n\n        </div>\n        <!-- /#page-wrapper -->\n    </div>\n    <!-- /#wrapper -->\n\n    <!-- Bootstrap core JavaScript -->\n    <script src=\"/vendor/jquery.min.js\"></script>",
+							"otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+						},
+						{
+							"id": "27",
+							"uri": "http://localhost:4000/memos",
+							"nodeName": "http:\/\/localhost:4000\/memos",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<script src=\"/vendor/html5shiv.js\"><![endif]-->\n</head>\n\n<body>\n\n    <div id=\"wrapper\">\n\n        <!-- Sidebar -->\n        <nav class=\"navbar navbar-inverse navbar-fixed-top\" role=\"navigation\">\n            <!-- Brand and toggle get grouped for better mobile display -->\n            <div class=\"navbar-header\">\n                <button type=\"button\" class=\"navbar-toggle\" data-toggle=\"collapse\" data-target=\".navbar-ex1-collapse\">\n                    <span class=\"sr-only\">Toggle navigation</span>\n                    <span class=\"icon-bar\"></span>\n                    <span class=\"icon-bar\"></span>\n                    <span class=\"icon-bar\"></span>\n                </button>\n                <a class=\"navbar-brand\" href=\"/dashboard\">\n                    <span style=\"font-size: x-large\">\n                        <span class=\"fa fa-bullseye\"></span>Retire<b>Easy</b>\n                    </span>\n                    <span style=\"font-size: medium\">Employee Retirement Savings Management</span>\n                </a>\n            </div>\n\n            <!--  Nav Links-->\n            <div class=\"collapse navbar-collapse navbar-ex1-collapse\">\n                <!--  side nav -->\n                <ul class=\"nav navbar-nav side-nav\">\n                    \n                    <li><a id=\"dashboard-menu-link\" href=\"/\"><i class=\"fa fa-dashboard\"></i> Dashboard</a>\n                    </li>\n                    <li><a id=\"contributions-menu-link\" href=\"/contributions\"><i class=\"fa fa-bar-chart-o\"></i> Contributions</a>\n                    </li>\n                    <li><a id=\"allocations-menu-link\" href=\"/allocations/2\"><i class=\"fa fa-table\"></i> Allocations</a>\n                    </li>\n                    <li><a id=\"memos-menu-link\" href=\"/memos\"><i class=\"fa fa-table\"></i> Memos</a>\n                    </li>\n                    <li><a id=\"profile-menu-link\" href=\"/profile\"><i class=\"fa fa-user\"></i> Profile</a>\n                    </li>\n                    <li><a id=\"learn-menu-link\" target=\"_blank\" href=\"/learn?url=https://www.khanacademy.org/economics-finance-domain/core-finance/investment-vehicles-tutorial/ira-401ks/v/traditional-iras\"><i class=\"fa fa-edit\"></i> Learning Resources</a>\n                    </li>\n                    <li><a id=\"research-menu-link\" href=\"/research\"><i class=\"fa fa-table\"></i> Research</a>\n                    </li>\n                    \n                    <li><a id=\"logout-menu-link\" href=\"/logout\"><i class=\"fa fa-power-off\"></i> Logout</a>\n                    </li>\n                </ul>\n\n                <!-- top nav -->\n                <ul class=\"nav navbar-nav navbar-right navbar-user\">\n\n                    <li class=\"dropdown user-dropdown\">\n                        <a href=\"#\" class=\"dropdown-toggle\" data-toggle=\"dropdown\"><i class=\"fa fa-user\"></i>   <b class=\"caret\"></b></a>\n                        <ul class=\"dropdown-menu\">\n                            \n                            <li><a href=\"/profile\"><i class=\"fa fa-user\"></i> Profile</a>\n                            </li>\n                            <li class=\"divider\"></li>\n                            \n                            <li><a href=\"/logout\"><i class=\"fa fa-power-off\"></i> Log Out</a>\n                            </li>\n                        </ul>\n                    </li>\n                </ul>\n            </div>\n            <!-- /.navbar-collapse -->\n        </nav>\n\n        <div id=\"page-wrapper\">\n\n            <div class=\"row\">\n                <div class=\"col-lg-12\">\n                    <!-- <h1> <small>Memos</small></h1> -->\n                    <ol class=\"breadcrumb\">\n                        <li class=\"active\"><i class=\"fa\"></i> Memos</li>\n                    </ol>\n                </div>\n            </div>\n            <!-- /.row -->\n\n            \n\n<div class=\"row\">\n    <div class=\"col-lg-12\">\n\n        <div class=\"panel panel-default\">\n            <div class=\"panel-heading\">\n                <h3 class=\"panel-title\">\n                    Send a memo\n                </h3>\n            </div>\n\n            <div class=\"panel-body\">\n\n                <form action=\"/memos\" method=\"post\" role=\"search\">\n\n                    <div class=\"form-group\">\n                        <textarea class=\"form-control\" name=\"memo\"></textarea>\n                        <p class=\"help-block\">You may use Markdown syntax to format your memo</p>\n                    </div>\n\n                    <button type=\"submit\" class=\"btn btn-primary\">Submit</button>\n                </form>\n\n            </div>\n        </div>\n\n        \n        <div class=\"panel panel-info\">\n            <div class=\"panel-body\">\n                \n            </div>\n        </div>\n        \n\n    </div>\n</div>\n\n\n        </div>\n        <!-- /#page-wrapper -->\n    </div>\n    <!-- /#wrapper -->\n\n    <!-- Bootstrap core JavaScript -->\n    <script src=\"/vendor/jquery.min.js\"></script>",
+							"otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+						},
+						{
+							"id": "18",
+							"uri": "http://localhost:4000/contributions",
+							"nodeName": "http:\/\/localhost:4000\/contributions ()(afterTax,preTax,roth)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "<script src=\"/vendor/html5shiv.js\"><![endif]-->\n</head>\n\n<body>\n\n    <div id=\"wrapper\">\n\n        <!-- Sidebar -->\n        <nav class=\"navbar navbar-inverse navbar-fixed-top\" role=\"navigation\">\n            <!-- Brand and toggle get grouped for better mobile display -->\n            <div class=\"navbar-header\">\n                <button type=\"button\" class=\"navbar-toggle\" data-toggle=\"collapse\" data-target=\".navbar-ex1-collapse\">\n                    <span class=\"sr-only\">Toggle navigation</span>\n                    <span class=\"icon-bar\"></span>\n                    <span class=\"icon-bar\"></span>\n                    <span class=\"icon-bar\"></span>\n                </button>\n                <a class=\"navbar-brand\" href=\"/dashboard\">\n                    <span style=\"font-size: x-large\">\n                        <span class=\"fa fa-bullseye\"></span>Retire<b>Easy</b>\n                    </span>\n                    <span style=\"font-size: medium\">Employee Retirement Savings Management</span>\n                </a>\n            </div>\n\n            <!--  Nav Links-->\n            <div class=\"collapse navbar-collapse navbar-ex1-collapse\">\n                <!--  side nav -->\n                <ul class=\"nav navbar-nav side-nav\">\n                    \n                    <li><a id=\"dashboard-menu-link\" href=\"/\"><i class=\"fa fa-dashboard\"></i> Dashboard</a>\n                    </li>\n                    <li><a id=\"contributions-menu-link\" href=\"/contributions\"><i class=\"fa fa-bar-chart-o\"></i> Contributions</a>\n                    </li>\n                    <li><a id=\"allocations-menu-link\" href=\"/allocations/2\"><i class=\"fa fa-table\"></i> Allocations</a>\n                    </li>\n                    <li><a id=\"memos-menu-link\" href=\"/memos\"><i class=\"fa fa-table\"></i> Memos</a>\n                    </li>\n                    <li><a id=\"profile-menu-link\" href=\"/profile\"><i class=\"fa fa-user\"></i> Profile</a>\n                    </li>\n                    <li><a id=\"learn-menu-link\" target=\"_blank\" href=\"/learn?url=https://www.khanacademy.org/economics-finance-domain/core-finance/investment-vehicles-tutorial/ira-401ks/v/traditional-iras\"><i class=\"fa fa-edit\"></i> Learning Resources</a>\n                    </li>\n                    <li><a id=\"research-menu-link\" href=\"/research\"><i class=\"fa fa-table\"></i> Research</a>\n                    </li>\n                    \n                    <li><a id=\"logout-menu-link\" href=\"/logout\"><i class=\"fa fa-power-off\"></i> Logout</a>\n                    </li>\n                </ul>\n\n                <!-- top nav -->\n                <ul class=\"nav navbar-nav navbar-right navbar-user\">\n\n                    <li class=\"dropdown user-dropdown\">\n                        <a href=\"#\" class=\"dropdown-toggle\" data-toggle=\"dropdown\"><i class=\"fa fa-user\"></i>   <b class=\"caret\"></b></a>\n                        <ul class=\"dropdown-menu\">\n                            \n                            <li><a href=\"/profile\"><i class=\"fa fa-user\"></i> Profile</a>\n                            </li>\n                            <li class=\"divider\"></li>\n                            \n                            <li><a href=\"/logout\"><i class=\"fa fa-power-off\"></i> Log Out</a>\n                            </li>\n                        </ul>\n                    </li>\n                </ul>\n            </div>\n            <!-- /.navbar-collapse -->\n        </nav>\n\n        <div id=\"page-wrapper\">\n\n            <div class=\"row\">\n                <div class=\"col-lg-12\">\n                    <!-- <h1> <small>Contributions</small></h1> -->\n                    <ol class=\"breadcrumb\">\n                        <li class=\"active\"><i class=\"fa\"></i> Contributions</li>\n                    </ol>\n                </div>\n            </div>\n            <!-- /.row -->\n\n            \n<div class=\"row\">\n    <div class=\"col-lg-12\">\n\n         \n        <div class=\"row\">\n            <div class=\"col-lg-12\">\n                <div class=\"alert alert-dismissable alert-danger\">\n                    <button type=\"button\" class=\"close\" data-dismiss=\"alert\">&times;</button>\n                    Invalid contribution percentages\n                </div>\n            </div>\n        </div>\n        <!-- /.row -->\n        \n    </div>\n</div>\n\n\n<div class=\"row\">\n    <div class=\"col-lg-12\">\n\n        <div class=\"panel panel-info\">\n            <div class=\"panel-heading\">\n                <h3 class=\"panel-title\">\n                    This screen allows you to change the\n                    <strong>payroll percentages</strong> deducted from your paycheck for each\n                    <strong>contribution type</strong>.\n                </h3>\n            </div>\n            <div class=\"panel-body\">\n\n\n\n                <div class=\"table-responsive\">\n                    <form method=\"POST\" action=\"/contributions\">\n                        <table class=\"table table-bordered table-hover tablesorter\">\n                            <thead>\n                                <tr>\n                                    <th>Contribution Type</th>\n                                    <th>Payroll Contribution Percent\n                                        <br>(per pay period)\n                                        <br>\n                                    </th>\n                                    <th>New Payroll Contribution Percent\n                                        <br>(per pay period)\n                                        <br>\n                                    </th>\n                                </tr>\n                            </thead>\n                            <tbody>\n\n                                <tr>\n                                    <td>Employee Pre-Tax</td>\n                                    <td>0 %</td>\n                                    <td>\n                                        <input type=\"text\" name=\"preTax\" value=\"0\"></input>\n                                        <span>%</span>\n                                    </td>\n                                </tr>\n                                <tr>\n                                    <td>Roth Contribution</td>\n                                    <td>0 %</td>\n                                    <td>\n                                        <input type=\"text\" name=\"roth\" value=\"0\"></input>\n                                        <span>%</span>\n                                    </td>\n                                </tr>\n                                <tr>\n                                    <td>Employee After Tax</td>\n                                    <td>0 %</td>\n                                    <td>\n                                        <input type=\"text\" name=\"afterTax\" value=\"0\"></input>\n                                        <span>%</span>\n                                    </td>\n                                </tr>\n                            </tbody>\n                        </table>\n                        <!-- Fix for A8 - CSRF -->\n                        <!--\n                        <input type=\"hidden\" name=\"_csrf\" value=\"\"></input>\n                        -->\n                        <button type=\"submit\" class=\"btn btn-default\">Submit</button>\n\n                    </form>\n                </div>\n            </div>\n\n        </div>\n        <!-- /.row -->\n    </div>\n</div>\n\n<div class=\"row\">\n    <div class=\"col-lg-12\">\n\n        <div class=\"panel panel-default\">\n            <div class=\"panel-heading\">\n                <strong>Reminder:</strong>\n            </div>\n            <div class=\"panel-body\">\n\n                <p>All transactions are subject to plan provisions.</p>\n                <a name=\"Instructions\"></a>\n                <p>\n                    <strong>Instructions:</strong>\n                </p>\n                <ol class=\"normalText\">\n                    <li>Choose a new payroll contribution.</li>\n                    <li>Click the Submit button.</li>\n                </ol>\n                <p>\n                    <strong>Need Help?</strong>\n                </p>\n                <p>If you think you made a mistake or you need more information about this transaction, contact the Retirement Service Center\n                    <br>at\n                    <span style=\"white-space:nowrap;\">1-888-888-8888</span>.</p>\n            </div>\n        </div>\n\n    </div>\n</div>\n\n\n\n        </div>\n        <!-- /#page-wrapper -->\n    </div>\n    <!-- /#wrapper -->\n\n    <!-- Bootstrap core JavaScript -->\n    <script src=\"/vendor/jquery.min.js\"></script>",
+							"otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+						},
+						{
+							"id": "15",
+							"uri": "http://localhost:4000/memos",
+							"nodeName": "http:\/\/localhost:4000\/memos ()(memo)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "<script src=\"/vendor/html5shiv.js\"><![endif]-->\n</head>\n\n<body>\n\n    <div id=\"wrapper\">\n\n        <!-- Sidebar -->\n        <nav class=\"navbar navbar-inverse navbar-fixed-top\" role=\"navigation\">\n            <!-- Brand and toggle get grouped for better mobile display -->\n            <div class=\"navbar-header\">\n                <button type=\"button\" class=\"navbar-toggle\" data-toggle=\"collapse\" data-target=\".navbar-ex1-collapse\">\n                    <span class=\"sr-only\">Toggle navigation</span>\n                    <span class=\"icon-bar\"></span>\n                    <span class=\"icon-bar\"></span>\n                    <span class=\"icon-bar\"></span>\n                </button>\n                <a class=\"navbar-brand\" href=\"/dashboard\">\n                    <span style=\"font-size: x-large\">\n                        <span class=\"fa fa-bullseye\"></span>Retire<b>Easy</b>\n                    </span>\n                    <span style=\"font-size: medium\">Employee Retirement Savings Management</span>\n                </a>\n            </div>\n\n            <!--  Nav Links-->\n            <div class=\"collapse navbar-collapse navbar-ex1-collapse\">\n                <!--  side nav -->\n                <ul class=\"nav navbar-nav side-nav\">\n                    \n                    <li><a id=\"dashboard-menu-link\" href=\"/\"><i class=\"fa fa-dashboard\"></i> Dashboard</a>\n                    </li>\n                    <li><a id=\"contributions-menu-link\" href=\"/contributions\"><i class=\"fa fa-bar-chart-o\"></i> Contributions</a>\n                    </li>\n                    <li><a id=\"allocations-menu-link\" href=\"/allocations/2\"><i class=\"fa fa-table\"></i> Allocations</a>\n                    </li>\n                    <li><a id=\"memos-menu-link\" href=\"/memos\"><i class=\"fa fa-table\"></i> Memos</a>\n                    </li>\n                    <li><a id=\"profile-menu-link\" href=\"/profile\"><i class=\"fa fa-user\"></i> Profile</a>\n                    </li>\n                    <li><a id=\"learn-menu-link\" target=\"_blank\" href=\"/learn?url=https://www.khanacademy.org/economics-finance-domain/core-finance/investment-vehicles-tutorial/ira-401ks/v/traditional-iras\"><i class=\"fa fa-edit\"></i> Learning Resources</a>\n                    </li>\n                    <li><a id=\"research-menu-link\" href=\"/research\"><i class=\"fa fa-table\"></i> Research</a>\n                    </li>\n                    \n                    <li><a id=\"logout-menu-link\" href=\"/logout\"><i class=\"fa fa-power-off\"></i> Logout</a>\n                    </li>\n                </ul>\n\n                <!-- top nav -->\n                <ul class=\"nav navbar-nav navbar-right navbar-user\">\n\n                    <li class=\"dropdown user-dropdown\">\n                        <a href=\"#\" class=\"dropdown-toggle\" data-toggle=\"dropdown\"><i class=\"fa fa-user\"></i>   <b class=\"caret\"></b></a>\n                        <ul class=\"dropdown-menu\">\n                            \n                            <li><a href=\"/profile\"><i class=\"fa fa-user\"></i> Profile</a>\n                            </li>\n                            <li class=\"divider\"></li>\n                            \n                            <li><a href=\"/logout\"><i class=\"fa fa-power-off\"></i> Log Out</a>\n                            </li>\n                        </ul>\n                    </li>\n                </ul>\n            </div>\n            <!-- /.navbar-collapse -->\n        </nav>\n\n        <div id=\"page-wrapper\">\n\n            <div class=\"row\">\n                <div class=\"col-lg-12\">\n                    <!-- <h1> <small>Memos</small></h1> -->\n                    <ol class=\"breadcrumb\">\n                        <li class=\"active\"><i class=\"fa\"></i> Memos</li>\n                    </ol>\n                </div>\n            </div>\n            <!-- /.row -->\n\n            \n\n<div class=\"row\">\n    <div class=\"col-lg-12\">\n\n        <div class=\"panel panel-default\">\n            <div class=\"panel-heading\">\n                <h3 class=\"panel-title\">\n                    Send a memo\n                </h3>\n            </div>\n\n            <div class=\"panel-body\">\n\n                <form action=\"/memos\" method=\"post\" role=\"search\">\n\n                    <div class=\"form-group\">\n                        <textarea class=\"form-control\" name=\"memo\"></textarea>\n                        <p class=\"help-block\">You may use Markdown syntax to format your memo</p>\n                    </div>\n\n                    <button type=\"submit\" class=\"btn btn-primary\">Submit</button>\n                </form>\n\n            </div>\n        </div>\n\n        \n        <div class=\"panel panel-info\">\n            <div class=\"panel-body\">\n                \n            </div>\n        </div>\n        \n\n    </div>\n</div>\n\n\n        </div>\n        <!-- /#page-wrapper -->\n    </div>\n    <!-- /#wrapper -->\n\n    <!-- Bootstrap core JavaScript -->\n    <script src=\"/vendor/jquery.min.js\"></script>",
+							"otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "<p>This is an informational alert and so no changes are required.</p>",
+					"otherinfo": "<p>No links have been found while there are scripts, which is an indication that this is a modern web application.</p>",
+					"reference": "",
+					"cweid": "-1",
+					"wascid": "-1",
+					"sourceid": "8"
+				},
+				{
+					"pluginid": "10112",
+					"alertRef": "10112",
+					"alert": "Session Management Response Identified",
+					"name": "Session Management Response Identified",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The given response has been identified as containing a session management token. The 'Other Info' field contains a set of header tokens that can be used in the Header Based Session Management Method. If the request is in a context which has a Session Management Method set to \"Auto-Detect\" then this rule will change the session management to use the tokens identified.</p>",
+					"instances":[ 
+						{
+							"id": "50",
+							"uri": "http://localhost:4000/login",
+							"nodeName": "http:\/\/localhost:4000\/login",
+							"method": "GET",
+							"param": "connect.sid",
+							"attack": "",
+							"evidence": "connect.sid",
+							"otherinfo": "cookie:connect.sid"
+						},
+						{
+							"id": "422",
+							"uri": "http://localhost:4000/login",
+							"nodeName": "http:\/\/localhost:4000\/login ()(_csrf,password,userName)",
+							"method": "POST",
+							"param": "connect.sid",
+							"attack": "",
+							"evidence": "connect.sid",
+							"otherinfo": "cookie:connect.sid"
+						},
+						{
+							"id": "71",
+							"uri": "http://localhost:4000/login",
+							"nodeName": "http:\/\/localhost:4000\/login",
+							"method": "GET",
+							"param": "connect.sid",
+							"attack": "",
+							"evidence": "connect.sid",
+							"otherinfo": "cookie:connect.sid"
+						}
+					],
+					"count": "3",
+					"systemic": false,
+					"solution": "<p>This is an informational alert rather than a vulnerability and so there is nothing to fix.</p>",
+					"otherinfo": "<p>cookie:connect.sid</p>",
+					"reference": "<p>https://www.zaproxy.org/docs/desktop/addons/authentication-helper/session-mgmt-id/</p>",
+					"cweid": "-1",
+					"wascid": "-1",
+					"sourceid": "68"
+				},
+				{
+					"pluginid": "10104",
+					"alertRef": "10104",
+					"alert": "User Agent Fuzzer",
+					"name": "User Agent Fuzzer",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>Check for differences in response based on fuzzed User Agent (eg. mobile sites, access as a Search Engine Crawler). Compares the response statuscode and the hashcode of the response body with the original response.</p>",
+					"instances":[ 
+						{
+							"id": "5754",
+							"uri": "http://localhost:4000/contributions",
+							"nodeName": "http:\/\/localhost:4000\/contributions",
+							"method": "GET",
+							"param": "Header User-Agent",
+							"attack": "Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "5753",
+							"uri": "http://localhost:4000/login",
+							"nodeName": "http:\/\/localhost:4000\/login ()(_csrf,password,userName)",
+							"method": "POST",
+							"param": "Header User-Agent",
+							"attack": "Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "5752",
+							"uri": "http://localhost:4000/memos",
+							"nodeName": "http:\/\/localhost:4000\/memos ()(memo)",
+							"method": "POST",
+							"param": "Header User-Agent",
+							"attack": "Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)",
+							"evidence": "",
+							"otherinfo": ""
+						}
+					],
+					"count": "3",
+					"systemic": true,
+					"solution": "",
+					"otherinfo": "",
+					"reference": "<p>https://owasp.org/www-project-web-security-testing-guide/</p>",
+					"cweid": "0",
+					"wascid": "0",
+					"sourceid": "5401"
+				}
+			]
+		}
+	],
+	"sequences":[
+	]
+
+}

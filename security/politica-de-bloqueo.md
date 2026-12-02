@@ -92,6 +92,13 @@ SBOM versionado: `security/sbom/nodegoat.cdx.json`. Se regenera con el mismo com
 de Syft del job `sca` cada vez que cambian las dependencias; ahora refleja el árbol sin `forever` (108 entradas
 eliminadas del lockfile y 230 que quedan solo como dependencias de desarrollo, fuera del SBOM de runtime).
 
+## Evidencia de que los gates bloquean
+
+Dos pull requests que **no se mergean** introducen hallazgos a propósito sobre `main` y quedan en rojo:
+
+- [PR #7](https://github.com/Esaban17/NodeGoat/pull/7): `eval(req.query.x)`, una llave RSA desechable y `lodash@4.17.4` → `secretos`, `sast` y `sca` en rojo ([run 46957303897](https://github.com/Esaban17/NodeGoat/actions/runs/46957303897)); `build`, `iac` y `dast` no llegan a ejecutarse.
+- [PR #9](https://github.com/Esaban17/NodeGoat/pull/9): `USER root` en la imagen → `sast` en rojo ([run 46970278894](https://github.com/Esaban17/NodeGoat/actions/runs/46970278894)); y sin `app.disable("x-powered-by")` → solo `dast` en rojo, por la regla 10037 ([run 46972325261](https://github.com/Esaban17/NodeGoat/actions/runs/46972325261)).
+
 ## Limitaciones conocidas
 
 - **Gitleaks en modo `dir`** escanea el árbol del PR, no el historial: no ve un secreto que se agregó y se
