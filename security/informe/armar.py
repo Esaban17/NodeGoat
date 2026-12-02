@@ -21,18 +21,18 @@ PLAN = [
     ("4. Modelo de amenazas y matriz de trazabilidad",
      [("threat-model/amenazas.md", ["Criterios de calificación", "Resumen", "Tabla de amenazas", "Matriz de trazabilidad"], [])],
      [("threat-dragon.png", "Modelo abierto en OWASP Threat Dragon")]),
-    ("5. Pipeline: arquitectura, herramientas, justificación y política de bloqueo",
+    ("5. Pipeline: arquitectura, herramientas elegidas y justificación, política de bloqueo",
      [("pipeline.md", ["Jobs y dependencias", "Herramientas, versiones confirmadas y por qué"], ["Ajustes respecto"]),
       # las excepciones vigentes van resumidas en la sección 7 (remediación) para no repetir la tabla
       ("politica-de-bloqueo.md", ["Gates por herramienta", "Runs \"antes\""], [])],
      [("proteccion-rama.png", "Protección de la rama main con los checks requeridos"),
       ("gate-bloqueado.png", "Pull request de evidencia bloqueado por los gates")]),
-    ("6. Resultados por herramienta y priorización",
+    ("6. Resultados por herramienta (SAST, SCA, IaC, DAST) y priorización",
      [("resultados.md", None, [])],
      [("vscode-semgrep.png", "Hallazgo de Semgrep en VS Code"),
       ("dt-proyecto.png", "SBOM publicado en Dependency-Track"),
       ("dt-politica.png", "Política configurada en Dependency-Track")]),
-    ("7. Remediación: hallazgos corregidos y excepciones",
+    ("7. Remediación: los 5 hallazgos corregidos con evidencia, y excepciones documentadas",
      [("remediacion.md", None, [])],
      [("defectdojo.png", "Hallazgos centralizados en DefectDojo")]),
     ("8. Plan de pentest", [("pentest-plan.md", None, [])], []),
@@ -123,8 +123,13 @@ for titulo, fuentes, capturas in PLAN:
         texto = leer(rel)
         if texto is None:
             out.append(f'\n<div class="pendiente">PENDIENTE: <code>security/{rel}</code></div>\n'); continue
-        omitidas = []
-        for t, cuerpo in secciones(texto):
+        omitidas, partes = [], secciones(texto)
+        # una sección renombrada en la fuente no puede desaparecer del PDF sin aviso
+        faltan = [i for i in incluir or [] if not any(t.startswith(i) for t, _ in partes)]
+        faltan += [o for o in omitir if not any(l[4:].startswith(o) for l in texto.split("\n") if l.startswith("### "))]
+        if faltan and not borrador:
+            sys.exit(f"security/{rel}: no existen las secciones {faltan} que pide PLAN (use --borrador para omitirlas)")
+        for t, cuerpo in partes:
             if not t:
                 continue  # la introducción de cada archivo repite su título y contexto
             if incluir is not None and not any(t.startswith(i) for i in incluir):

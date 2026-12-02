@@ -23,14 +23,16 @@ pandoc "$TMP/informe.md" -f markdown+pipe_tables+raw_html-implicit_figures -t ht
   --resource-path="$PWD" --css "$INF/estilo.css" --columns=100000 \
   --metadata title="Proyecto final: Desarrollo seguro de una aplicación" --metadata lang=es \
   -o "$TMP/informe.html"
-"$CHROME" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="$TMP/informe.pdf" \
-  "file://$TMP/informe.html" >/dev/null 2>&1
-[[ -s "$TMP/informe.pdf" ]] || { echo "Chrome no generó el PDF" >&2; exit 1; }
-cp "$TMP/informe.pdf" "$INF/informe.pdf"
+if ! "$CHROME" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="$TMP/informe.pdf" \
+  "file://$TMP/informe.html" >"$TMP/chrome.log" 2>&1 || [[ ! -s "$TMP/informe.pdf" ]]; then
+  cat "$TMP/chrome.log" >&2; echo "Chrome no generó el PDF" >&2; exit 1
+fi
 
-paginas=$(pdfinfo "$INF/informe.pdf" | awk '/^Pages:/ {print $2}')
-echo "Listo: $INF/informe.pdf ($paginas páginas)"
+# El PDF versionado solo se reemplaza si el nuevo cumple el límite (o si es un borrador).
+paginas=$(pdfinfo "$TMP/informe.pdf" | awk '/^Pages:/ {print $2}')
 if (( paginas < 15 || paginas > 25 )); then
   echo "El documento debe tener entre 15 y 25 páginas y tiene $paginas." >&2
-  [[ -n "$BORRADOR" ]] || exit 1
+  [[ -n "$BORRADOR" ]] || { echo "No se reemplazó $INF/informe.pdf." >&2; exit 1; }
 fi
+cp "$TMP/informe.pdf" "$INF/informe.pdf"
+echo "Listo: $INF/informe.pdf ($paginas páginas)"

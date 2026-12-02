@@ -18,7 +18,7 @@ Luis André Morales · carné 20077954
 
 </div>
 
-# 1. Resumen ejecutivo
+# 1. Portada y resumen ejecutivo
 
 **Qué se hizo.** Se tomó OWASP NodeGoat (Node.js, Express y MongoDB; vulnerable a propósito) y se llevó por el ciclo de desarrollo seguro completo: diagnóstico de madurez, diseño, modelo de amenazas, pipeline con guardrails, corrección de hallazgos y plan de pentest. Todo vive en el fork, en `security/`, `infra/` y `.github/workflows/devsecops.yml`.
 
