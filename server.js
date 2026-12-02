@@ -64,6 +64,16 @@ MongoClient.connect(db, (err, db) => {
     app.use(nosniff());
     */
 
+    // Fix for A5 - Security MisConfig (H5): the headers that are really enabled.
+    // Written by hand because the installed helmet 2.x is vulnerable. CSP stays off (the views use inline
+    // scripts) and HSTS needs HTTPS. Registered before favicon and express.static so every response gets them.
+    app.disable("x-powered-by");
+    app.use((req, res, next) => {
+        res.setHeader("X-Content-Type-Options", "nosniff");
+        res.setHeader("X-Frame-Options", "DENY");
+        next();
+    });
+
     // Adding/ remove HTTP Headers for security
     app.use(favicon(__dirname + "/app/assets/favicon.ico"));
 
@@ -82,7 +92,13 @@ MongoClient.connect(db, (err, db) => {
         secret: cookieSecret,
         // Both mandatory in Express v4
         saveUninitialized: true,
-        resave: true
+        resave: true,
+        // Fix for A3/A8 (H5): HttpOnly hides the cookie from scripts; SameSite=Lax stops the browser from sending
+        // it on cross-site POSTs. "secure" needs HTTPS and "maxAge" is still a TODO (see the comment below).
+        cookie: {
+            httpOnly: true,
+            sameSite: "lax"
+        }
         /*
         // Fix for A5 - Security MisConfig
         // Use generic cookie name
