@@ -29,7 +29,7 @@ corrección nunca añade entradas: quita la suya (o pasa la regla de ZAP de WARN
 ## Excepciones vigentes
 
 Salen de la calibración del PR de G1 (líneas base calibradas con los mismos comandos e imágenes fijadas;
-se contrastan con los artefactos de los runs "antes", PENDIENTE-RUN).
+contrastadas una a una con los artefactos de los runs "antes", copiados en `security/reportes/antes/`).
 
 | Herramienta | Entrada | Justificación | Destino |
 |---|---|---|---|
@@ -61,12 +61,20 @@ de Semgrep vía `--baseline-commit` y son casos del plan de pentest.
 
 ## Runs "antes" (calibración del PR de G1)
 
-- Run 1 (etapas 1–3 en rojo, sin línea base; `build`, `iac` y `dast` saltados): PENDIENTE-RUN
-- Run 2 (etapas 5–6 en rojo, sin línea base de IaC, imagen y DAST): PENDIENTE-RUN
-- Run 3 (en verde): PENDIENTE-RUN
+- Run 1 — `secretos` y `sca` en rojo, sin línea base (`build`, `iac` y `dast` saltados):
+  https://github.com/Esaban17/NodeGoat/actions/runs/46937316893
+- Run 2 — `iac` en rojo (Checkov y Trivy), con la línea base de las etapas 1–3; `dast` no llegó a ejecutar
+  ZAP porque el registro falló al servir su imagen (de ahí el paso de descarga con reintento):
+  https://github.com/Esaban17/NodeGoat/actions/runs/46939779987
+- Run 3 — `iac` y `dast` en rojo sin línea base de IaC, imagen ni DAST (15 reglas de ZAP en FAIL):
+  https://github.com/Esaban17/NodeGoat/actions/runs/46942247872
+- Runs en verde, con todas las excepciones de este documento: pestaña *Checks* del pull request
+  https://github.com/Esaban17/NodeGoat/pull/1/checks
 
-Copia de sus reportes: `security/reportes/antes/` (PENDIENTE-RUN; los de Gitleaks, redactados).
-SBOM versionado: `security/sbom/nodegoat.cdx.json` (PENDIENTE-RUN: copia del `sbom.cdx.json` del run en verde).
+Copia de sus reportes en `security/reportes/antes/` (el de Gitleaks, redactado): `gitleaks.json`,
+`semgrep.sarif`, `grype.json`, `grant.json` y `sbom.cdx.json` del Run 1; `checkov.json`, `trivy-image.json`,
+`zap-baseline.{json,html}` y `zap-auth.{json,html}` del Run 3.
+SBOM versionado: `security/sbom/nodegoat.cdx.json` (el `sbom.cdx.json` que generó el pipeline).
 
 ## Limitaciones conocidas
 

@@ -3,31 +3,40 @@
 # Criterio (ADR gates-trinquete): FAIL toda regla que hoy no dispara (High, Medium y también Low/Info);
 # WARN las que disparan hoy, con justificación y grupo destino; IGNORE solo ruido informativo.
 # Formato: <id>\t<FAIL|WARN|IGNORE>\t(<nombre>). Las líneas con # son comentarios.
-# Línea base VACÍA (calibración, run "antes"): todas las reglas en FAIL.
-10003	FAIL	(Vulnerable JS Library (Powered by Retire.js))
+# Librerías JS vendorizadas vulnerables (jQuery 1.10.2, Bootstrap 3.0.0 en app/assets/vendor/; el SCA no las ve). Excepción documentada; plan: reemplazarlas por dependencias npm.
+10003	WARN	(Vulnerable JS Library (Powered by Retire.js))
 10009	FAIL	(In Page Banner Information Leak)
 10010	FAIL	(Cookie No HttpOnly Flag)
 10011	FAIL	(Cookie Without Secure Flag)
 10015	FAIL	(Re-examine Cache-control Directives)
-10017	FAIL	(Cross-Domain JavaScript Source File Inclusion)
-10019	FAIL	(Content-Type Header Missing)
-10020	FAIL	(Anti-clickjacking Header)
-10021	FAIL	(X-Content-Type-Options Header Missing)
+# Script de livereload (puerto 35729) de config/env/development.js (el compose deja NODE_ENV vacío). Excepción: solo entorno de desarrollo; plan: NODE_ENV=production en el compose.
+10017	WARN	(Cross-Domain JavaScript Source File Inclusion)
+# Content-Type Header Missing (Informational): /research responde 200 sin Content-Type cuando falla la petición saliente (app/routes/research.js:15-27, SSRF intencional). Solo aparece si el spider entra con la sesión creada por /signup. Excepción: SSRF queda para el pentest (G9).
+10019	WARN	(Content-Type Header Missing)
+# Falta X-Frame-Options (Medium). Deuda → G8 (middleware de cabeceras).
+10020	WARN	(Anti-clickjacking Header)
+# Falta X-Content-Type-Options (Low). Deuda → G8.
+10021	WARN	(X-Content-Type-Options Header Missing)
 10023	FAIL	(Information Disclosure - Debug Error Messages)
 10024	FAIL	(Information Disclosure - Sensitive Information in URL)
 10025	FAIL	(Information Disclosure - Sensitive Information in HTTP Referrer Header)
-10027	FAIL	(Information Disclosure - Suspicious Comments)
-10028	FAIL	(Off-site Redirect)
+# Comentarios sospechosos en JS/HTML (Informational): ruido informativo.
+10027	IGNORE	(Information Disclosure - Suspicious Comments)
+# Off-site Redirect (High): /learn?url= redirige a la URL del query (app/routes/index.js:72). Deuda → G11 (safeRedirect).
+10028	WARN	(Off-site Redirect)
 10029	FAIL	(Cookie Poisoning)
 10030	FAIL	(User Controllable Charset)
-10031	FAIL	(User Controllable HTML Element Attribute (Potential XSS))
+# Atributo HTML controlado por el usuario en /login (Informational, posible XSS). Se verifica en el pentest (G9); no bloquea.
+10031	WARN	(User Controllable HTML Element Attribute (Potential XSS))
 10032	FAIL	(Viewstate)
 10033	FAIL	(Directory Browsing)
 10034	FAIL	(Heartbleed OpenSSL Vulnerability (Indicative))
 10035	FAIL	(Strict-Transport-Security Header)
 10036	FAIL	(HTTP Server Response Header)
-10037	FAIL	(Server Leaks Information via "X-Powered-By" HTTP Response Header Field(s))
-10038	FAIL	(Content Security Policy (CSP) Header Not Set)
+# X-Powered-By: Express (Low). Deuda → G8 (app.disable("x-powered-by")).
+10037	WARN	(Server Leaks Information via "X-Powered-By" HTTP Response Header Field(s))
+# Sin Content-Security-Policy (Medium). Excepción: las vistas usan scripts inline; G8 la mantiene en WARN.
+10038	WARN	(Content Security Policy (CSP) Header Not Set)
 10039	FAIL	(X-Backend-Server Header Information Leak)
 10040	FAIL	(Secure Pages Include Mixed Content)
 10041	FAIL	(HTTP to HTTPS Insecure Transition in Form Post)
@@ -36,8 +45,10 @@
 10044	FAIL	(Big Redirect Detected (Potential Sensitive Information Leak))
 10050	FAIL	(Retrieved from Cache)
 10052	FAIL	(X-ChromeLogger-Data (XCOLD) Header Information Leak)
-10054	FAIL	(Cookie without SameSite Attribute)
-10055	FAIL	(CSP)
+# Cookie de sesión sin SameSite (Low; server.js:78-102). Deuda → G8.
+10054	WARN	(Cookie without SameSite Attribute)
+# CSP: Failure to Define Directive with No Fallback (Medium): las respuestas 404 de Express traen `Content-Security-Policy: default-src 'self'` sin frame-ancestors/form-action/base-uri. Excepción: se resuelve con una CSP propia (mismo plan que 10038).
+10055	WARN	(CSP)
 10056	FAIL	(X-Debug-Token Information Leak)
 10057	FAIL	(Username Hash Found)
 10061	FAIL	(X-AspNet-Version Response Header)
@@ -47,12 +58,16 @@
 10098	FAIL	(Cross-Domain Misconfiguration)
 10105	FAIL	(Weak Authentication Method)
 10108	FAIL	(Reverse Tabnabbing)
-10109	FAIL	(Modern Web Application)
-10111	FAIL	(Authentication Request Identified)
-10112	FAIL	(Session Management Response Identified)
+# Modern Web Application (Informational): identificación, no vulnerabilidad.
+10109	WARN	(Modern Web Application)
+# Authentication Request Identified (Informational): identificación del formulario de login.
+10111	WARN	(Authentication Request Identified)
+# Session Management Response Identified (Informational): identificación de la cookie de sesión.
+10112	WARN	(Session Management Response Identified)
 10113	FAIL	(Verification Request Identified)
 10115	FAIL	(Script Served From Malicious Domain (polyfill))
-10116	FAIL	(ZAP is Out of Date)
+# ZAP is Out of Date: compara la versión fijada con la última publicada; no dice nada de la app y pondría el gate en rojo al salir un ZAP nuevo. La versión se actualiza con el digest de la imagen.
+10116	IGNORE	(ZAP is Out of Date)
 10202	FAIL	(Absence of Anti-CSRF Tokens)
 2	FAIL	(Private IP Disclosure)
 20020	FAIL	(Server Side Technology Version with Known Vulnerabilities)
@@ -62,6 +77,19 @@
 90002	FAIL	(Java Serialization Object)
 90003	FAIL	(Sub Resource Integrity Attribute Missing)
 90011	FAIL	(Charset Mismatch)
-90022	FAIL	(Application Error Disclosure)
+# Application Error Disclosure (Low): /allocations/:id?threshold=<texto> devuelve 500 con el error de la consulta $where (app/data/allocations-dao.js:78). Solo aparece si el spider entra con la sesión creada por /signup. Deuda → G10 (toThreshold).
+90022	WARN	(Application Error Disclosure)
 90030	FAIL	(WSDL File Detection)
 90033	FAIL	(Loosely Scoped Cookie)
+# Reglas pasivas que ZAP incorpora al actualizar sus complementos en el runner (en local, sin esa actualización, no existen).
+# Disparan en el run "antes" del pipeline (security/reportes/antes/zap-baseline.json).
+# Contenido almacenable/cacheable (Informational): describe cómo responde la app a las cachés; no es una vulnerabilidad.
+10049	WARN	(Content Cacheability)
+# Falta Permissions-Policy (Low). Excepción: cabecera de endurecimiento fuera del alcance de la corrección de cabeceras (G8); mismo plan que la CSP (10038).
+10063	WARN	(Permissions Policy Header Not Set)
+# Source Code Disclosure - SQL (Medium) en /tutorial y /tutorial/a1: es el texto didáctico del tutorial de inyección, no código de la app. Falso positivo.
+10099	WARN	(Source Code Disclosure - SQL)
+# Dangerous JS Functions (Low) en /tutorial y /tutorial/a1: el tutorial muestra eval() como ejemplo. Falso positivo; el eval real se corrige en G5 y lo vigila el SAST.
+10110	WARN	(Dangerous JS Functions)
+# Faltan Cross-Origin-Embedder/Opener/Resource-Policy (Low). Excepción: cabeceras de aislamiento fuera del alcance de G8; mismo plan que la CSP (10038).
+90004	WARN	(Cross-Origin-Resource-Policy Header Missing or Invalid)
