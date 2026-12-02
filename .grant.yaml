@@ -1,0 +1,22 @@
+# Política de licencias (Grant). Grant v0.8 funciona por lista permitida: toda licencia que no esté
+# en `allow` se rechaza. Así quedan bloqueadas GPL-*, LGPL-*, AGPL-* y SSPL-* (y cualquier licencia
+# no revisada). Ver security/politica-de-bloqueo.md.
+allow:
+  - MIT
+  - ISC
+  - Apache-2.0
+  - BSD-2-Clause
+  - BSD-3-Clause
+  - 0BSD
+  - CC0-1.0
+  - Unlicense
+# El SBOM sale de package-lock.json y la mayoría de entradas no declaran licencia: no bloquean
+# (limitación documentada en la política). Solo se evalúan las licencias detectadas.
+require-license: false
+require-known-license: false
+# Excepciones (línea base): paquete con licencia fuera de `allow`, con justificación y destino.
+ignore-packages:
+  # owasp-nodejs-goat 1.3.0 es la propia app: package.json:64 declara "Apache 2.0" (Apache-2.0 sin
+  # formato SPDX), que Grant no reconoce. No es una dependencia de terceros. Excepción; se resuelve
+  # cambiando el campo a "Apache-2.0" en un PR que toque package.json (G7 o G12).
+  - owasp-nodejs-goat

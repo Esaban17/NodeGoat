@@ -1,0 +1,31 @@
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+      secrets:
+        - extra_ca
+    image: ${NODEGOAT_IMAGE:-nodegoat:local}
+    environment:
+      NODE_ENV:
+      MONGODB_URI: mongodb://mongo:27017/nodegoat
+    command: sh -c "until nc -z -w 2 mongo 27017 && echo 'mongo is ready for connections' && node artifacts/db-reset.js && npm start; do sleep 2; done"
+    ports:
+      - "127.0.0.1:${HOST_PORT:-4000}:4000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:4000/login', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  mongo:
+    image: mongo:4.4
+    user: mongodb
+    expose:
+      - 27017
+
+# CA corporativa opcional para el build detrás de un proxy TLS (EXTRA_CA_BUNDLE). Sin ella, /dev/null.
+secrets:
+  extra_ca:
+    file: ${EXTRA_CA_BUNDLE:-/dev/null}

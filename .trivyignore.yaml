@@ -1,0 +1,14 @@
+# Línea base de Trivy (imagen). Gate: HIGH/CRITICAL de paquetes del SO con corrección.
+# Cada entrada lleva `statement` con justificación y destino. Solo decrece (G4 la vacía).
+# Origen: trivy-image.json del run "antes" (imagen node:12-alpine, Alpine 3.15.4, EOL).
+vulnerabilities:
+  - id: CVE-2022-37434
+    statement: "zlib 1.2.12-r0 (CRITICAL, corregida en 1.2.12-r2). Viene de la base node:12-alpine (Alpine 3.15, EOL). Deuda → G4 (node:22-alpine por digest)."
+  - id: CVE-2022-4450
+    statement: "libcrypto1.1/libssl1.1 1.1.1n-r0 (HIGH, corregida en 1.1.1t-r0). Base node:12-alpine EOL. Deuda → G4."
+  - id: CVE-2023-0215
+    statement: "libcrypto1.1/libssl1.1 1.1.1n-r0 (HIGH, corregida en 1.1.1t-r0). Base node:12-alpine EOL. Deuda → G4."
+  - id: CVE-2023-0286
+    statement: "libcrypto1.1/libssl1.1 1.1.1n-r0 (HIGH, corregida en 1.1.1t-r0). Base node:12-alpine EOL. Deuda → G4."
+  - id: CVE-2023-0464
+    statement: "libcrypto1.1/libssl1.1 1.1.1n-r0 (HIGH, corregida en 1.1.1t-r2). Base node:12-alpine EOL. Deuda → G4."

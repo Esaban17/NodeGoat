@@ -1,0 +1,15 @@
+# Gitleaks: reglas por defecto + allowlist de rutas para salidas de escáneres versionadas.
+# security/reportes/ y security/sbom/ son reportes redactados o SBOMs sin secretos que se
+# reescriben en G7, G12 y G14; un fingerprint por línea no sería estable. Los archivos que esos
+# reportes citan se escanean en su ubicación original. Ver security/politica-de-bloqueo.md.
+title = "nodegoat"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Salidas de escáneres versionadas (no son código fuente)"
+paths = [
+  '''(^|/)security/reportes/''',
+  '''(^|/)security/sbom/''',
+]

@@ -29,3 +29,7 @@ test/e2e/videos/
 
 # ignore Snyk Code scanner files
 .dccache
+
+# Reportes locales y de CI del pipeline devsecops (se suben como artefactos)
+/reportes/
+imagen.tar

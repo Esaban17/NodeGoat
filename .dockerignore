@@ -1,6 +1,10 @@
-Dockerfile
-docker-compose.yml
+infra/Dockerfile
+infra/docker-compose.yml
 .dockerignore
 .git
 .github
 .gitignore
+reportes
+imagen.tar
+security
+docs

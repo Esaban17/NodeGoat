@@ -1,8 +1,12 @@
+# syntax=docker/dockerfile:1
 FROM node:12-alpine
 ENV WORKDIR /usr/src/app/
 WORKDIR $WORKDIR
 COPY package*.json $WORKDIR
-RUN npm install --production --no-cache
+# CA corporativa opcional (proxy con inspección TLS) como secreto de BuildKit: nunca queda en la imagen.
+RUN --mount=type=secret,id=extra_ca,required=false \
+    if [ -s /run/secrets/extra_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/extra_ca; fi; \
+    npm install --production --no-cache
 
 FROM node:12-alpine
 ENV USER node

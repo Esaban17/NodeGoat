@@ -1,0 +1,87 @@
+# Reglas SAST propias de NodeGoat. Se prueban con `semgrep --test .semgrep/` (fixtures en nodegoat.js).
+rules:
+  - id: nodegoat-eval-request
+    mode: taint
+    languages: [javascript]
+    severity: ERROR
+    message: >-
+      Datos del request llegan a eval/Function/setTimeout(string): inyección de código del lado
+      del servidor (SSJS). Convierte la entrada con un validador estricto (p. ej. parseInt) y nunca la evalúes.
+    metadata:
+      cwe: ["CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')"]
+      owasp: ["A03:2021 - Injection"]
+      category: security
+      confidence: HIGH
+    pattern-sources:
+      - pattern: req.$FIELD
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: eval($CODE)
+              - pattern: Function(..., $CODE)
+              - pattern: new Function(..., $CODE)
+              - pattern: setTimeout($CODE, ...)
+              - pattern: setInterval($CODE, ...)
+          - focus-metavariable: $CODE
+
+  - id: nodegoat-mongo-where-interpolation
+    languages: [javascript]
+    severity: ERROR
+    message: >-
+      Consulta MongoDB con `$where` construida por interpolación: permite inyección NoSQL/SSJS y
+      denegación de servicio (`while(true){}`). Valida la entrada y usa operadores de consulta ($gt, $eq).
+    metadata:
+      cwe: ["CWE-943: Improper Neutralization of Special Elements in Data Query Logic"]
+      owasp: ["A03:2021 - Injection"]
+      category: security
+      confidence: HIGH
+    patterns:
+      - pattern: "{..., $where: $QUERY, ...}"
+      - metavariable-pattern:
+          metavariable: $QUERY
+          pattern: "`...${$X}...`"
+      - focus-metavariable: $QUERY
+
+  - id: nodegoat-open-redirect-request
+    languages: [javascript]
+    severity: ERROR
+    message: >-
+      `res.redirect()` usa una URL tomada del request: open redirect (phishing). Redirige solo a
+      destinos de una lista permitida.
+    metadata:
+      cwe: ["CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"]
+      owasp: ["A01:2021 - Broken Access Control"]
+      category: security
+      confidence: HIGH
+    pattern-either:
+      - pattern: $RES.redirect(<... req.query ...>)
+      - pattern: $RES.redirect(<... req.body ...>)
+      - pattern: $RES.redirect(<... req.params ...>)
+      - pattern: $RES.redirect($STATUS, <... req.query ...>)
+      - pattern: $RES.redirect($STATUS, <... req.body ...>)
+      - pattern: $RES.redirect($STATUS, <... req.params ...>)
+
+  - id: nodegoat-ssrf-request-url
+    mode: taint
+    languages: [javascript]
+    severity: ERROR
+    message: >-
+      Petición HTTP saliente (needle/http.get) con una URL derivada del request: SSRF. Usa una lista
+      permitida de hosts y no aceptes la URL completa del cliente.
+    metadata:
+      cwe: ["CWE-918: Server-Side Request Forgery (SSRF)"]
+      owasp: ["A10:2021 - Server-Side Request Forgery (SSRF)"]
+      category: security
+      confidence: MEDIUM
+    pattern-sources:
+      - pattern: req.$FIELD
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: needle.$METHOD($URL, ...)
+              - pattern: needle($METHOD, $URL, ...)
+              - pattern: http.get($URL, ...)
+              - pattern: https.get($URL, ...)
+              - pattern: http.request($URL, ...)
+              - pattern: https.request($URL, ...)
+          - focus-metavariable: $URL
