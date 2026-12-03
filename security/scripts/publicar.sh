@@ -26,7 +26,7 @@ case "$destino" in
     sbom="$dir/sbom.cdx.json"
     [[ -f "$sbom" ]] || { echo "no existe $sbom" >&2; exit 1; }
     # La cabecera con la API key se pasa por stdin (-H @-) para que no aparezca en la lista de procesos.
-    printf 'X-Api-Key: %s\n' "$DT_API_KEY" | curl "${curl_opts[@]}" -X PUT "${DT_URL%/}/api/v1/bom" \
+    printf 'X-Api-Key: %s\n' "$DT_API_KEY" | curl "${curl_opts[@]}" -X POST "${DT_URL%/}/api/v1/bom" \
       -H @- \
       --form-string "autoCreate=true" \
       --form-string "projectName=nodegoat" \
@@ -39,7 +39,7 @@ case "$destino" in
     : "${DD_URL:?falta DD_URL}" "${DD_TOKEN:?falta DD_TOKEN}"
     engagement="devsecops-${GITHUB_RUN_ID:-$(date +%Y-%m-%d)}"
     publicados=0
-    # archivo:scan_type. PENDIENTE: verificar los nombres contra GET $DD_URL/api/v2/test_types/ de la instancia real (P3).
+    # archivo:scan_type. Nombres comprobados al importar en DefectDojo 3.4.304 (instancia local, 2026-12-02).
     for par in \
       "gitleaks.json:Gitleaks Scan" \
       "semgrep.sarif:SARIF" \

@@ -312,7 +312,7 @@ En ningún caso queda un valor fijo en el repo.
 **Script `security/scripts/publicar.sh <dt|dd> <dir-reportes>`.**
 
 - Usa `set -euo pipefail` y `curl --fail-with-body`.
-- **`dt`**: `PUT $DT_URL/api/v1/bom` con la cabecera `X-Api-Key: $DT_API_KEY` y multipart con `autoCreate=true`, `projectName=nodegoat`, `projectVersion=${VERSION:-$GITHUB_SHA o git rev-parse --short HEAD}` y `bom=@<dir>/sbom.cdx.json`.
+- **`dt`**: `POST $DT_URL/api/v1/bom` con la cabecera `X-Api-Key: $DT_API_KEY` y multipart con `autoCreate=true`, `projectName=nodegoat`, `projectVersion=${VERSION:-$GITHUB_SHA o git rev-parse --short HEAD}` y `bom=@<dir>/sbom.cdx.json`.
 - **`dd`**: `POST $DD_URL/api/v2/import-scan/` con `Authorization: Token $DD_TOKEN`, `auto_create_context=true`, `product_type_name=Universidad`, `product_name=NodeGoat` y `engagement_name=devsecops-<fecha o run>`. Un `scan_type` por archivo:
 
   | Archivo | `scan_type` |
