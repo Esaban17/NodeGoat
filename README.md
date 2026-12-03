@@ -131,7 +131,7 @@ DD_URL=http://localhost:8090 DD_TOKEN=… bash security/scripts/publicar.sh dd "
 
 ## Pendientes manuales del equipo
 
-No se automatizan desde el repositorio (requieren la cuenta de GitHub o las instancias locales del equipo); los comandos exactos están en la especificación (`docs/specs/ssdlc-nodegoat/spec.md`, sección «Pendientes manuales»).
+No se automatizan desde el repositorio (requieren la cuenta de GitHub o las instancias locales del equipo); los comandos exactos están en la especificación (`docs/specs/ssdlc-nodegoat/spec.md`, sección «Pendientes manuales»). Los seis se completaron el 2026-12-02; las capturas están en `security/capturas/`.
 
 1. **Dependency-Track.** Publicar el SBOM, crear la política «Severidad crítica» y guardar las capturas `security/capturas/dt-proyecto.png` y `security/capturas/dt-politica.png`.
 2. **DefectDojo.** Importar los reportes y guardar la captura `security/capturas/defectdojo.png`.

@@ -101,7 +101,7 @@ y18n tiene el EPSS más alto de todo el árbol (0.696, percentil 99.4). Aun así
 **SBOM y Dependency-Track.**
 
 - **SBOM.** Syft genera un SBOM CycloneDX en cada PR (artefacto `reportes-sca`). La copia versionada, `security/sbom/nodegoat.cdx.json`, es la del árbol integrado (generada en local con `escanear-local.sh sca`): 130 componentes, los 129 del PR #5 (`pr5-sbom.cdx.json`) más la acción `actions/setup-node`, que entró al workflow con el PR #3.
-- **Dependency-Track.** La publicación (`security/scripts/publicar.sh dt`, con la política «Severidad crítica») es un **paso manual pendiente** del equipo, con la instancia local. Sus evidencias serán `security/capturas/dt-proyecto.png` y `dt-politica.png`.
+- **Dependency-Track.** La publicación (`security/scripts/publicar.sh dt`, con la política «Severidad crítica») es un paso manual del equipo, con la instancia local. Se hizo el 2026-12-02 con el SBOM del run del PR #10: Dependency-Track 5.2.1 registra 130 componentes y 65 vulnerabilidades con sus propias fuentes y sin la línea base de Grype (4 críticas, 25 altas, 26 medias y 10 bajas). Evidencias: `security/capturas/dt-proyecto.png` y `dt-politica.png`.
 
 ## DAST
 
